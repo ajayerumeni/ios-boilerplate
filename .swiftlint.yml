@@ -1,0 +1,125 @@
+included:
+  - Scaffold
+  - ScaffoldTests
+  - ScaffoldUITests
+
+excluded:
+  - ref                      # cloned reference repos, not our code
+  - .build
+  - DerivedData
+
+opt_in_rules:
+  - array_init
+  - closure_end_indentation
+  - closure_spacing
+  - collection_alignment
+  - contains_over_filter_count
+  - contains_over_first_not_nil
+  - discouraged_optional_boolean
+  - empty_collection_literal
+  - empty_count
+  - empty_string
+  - explicit_init
+  - fallthrough
+  - first_where
+  - flatmap_over_map_reduce
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - last_where
+  - legacy_multiple
+  - literal_expression_end_indentation
+  - multiline_arguments
+  - operator_usage_whitespace
+  - overridden_super_call
+  - prefer_self_type_over_type_of_self
+  - private_action
+  - private_outlet
+  - redundant_nil_coalescing
+  - sorted_first_last
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+  - vertical_parameter_alignment_on_call
+  - yoda_condition
+
+disabled_rules:
+  - trailing_comma           # SwiftFormat owns comma placement; the two disagree
+  - line_length              # --maxwidth 120 in .swiftformat is the single source of truth
+  - unused_closure_parameter # conflicts with --disable unusedArguments in .swiftformat
+  - modifier_order           # SwiftFormat's modifierOrder rewrites these; it owns declaration ordering
+
+force_unwrapping:
+  severity: error
+
+identifier_name:
+  # The design tokens in Theme.swift use the t-shirt scale (xs/sm/md/lg/xl) that every
+  # other design system uses. Spelling them out would be less recognisable, not clearer.
+  excluded: [id, up, to, x, y, xs, sm, md, lg, xl]
+
+type_body_length:
+  warning: 250
+  error: 400
+
+file_length:
+  warning: 400
+  error: 600
+
+# The architecture rules from AGENTS.md, enforced. Paths are regexes keyed below the
+# target folder so they survive scripts/rename-project.py; `Tests/` matches both test
+# targets. `[ \t]` rather than `\s`, because SwiftLint compiles these with `s` and `m`.
+custom_rules:
+  superwall_import:
+    name: SuperwallKit import
+    regex: '^[ \t]*(@\w+(\([^)\n]*\))?[ \t]+)*((public|package|internal|fileprivate|private)[ \t]+)?import[ \t]+((struct|class|enum|protocol|typealias|func|let|var)[ \t]+)?SuperwallKit\b'
+    excluded:
+      - 'Tests/'
+      - '/Core/Purchases/SuperwallPurchaseClient\.swift$'
+      - '/Features/Paywall/Presentation/PaywallSheet\.swift$'
+    message: Go through `PurchaseClient`; only SuperwallPurchaseClient and PaywallSheet import SuperwallKit.
+    severity: error
+  sentry_import:
+    name: Sentry import
+    regex: '^[ \t]*(@\w+(\([^)\n]*\))?[ \t]+)*((public|package|internal|fileprivate|private)[ \t]+)?import[ \t]+((struct|class|enum|protocol|typealias|func|let|var)[ \t]+)?Sentry\w*\b'
+    excluded:
+      - '/Core/CrashReporting/SentryCrashReporter\.swift$'
+    message: Report through `CrashReporter`; only SentryCrashReporter imports Sentry.
+    severity: error
+  posthog_import:
+    name: PostHog import
+    regex: '^[ \t]*(@\w+(\([^)\n]*\))?[ \t]+)*((public|package|internal|fileprivate|private)[ \t]+)?import[ \t]+((struct|class|enum|protocol|typealias|func|let|var)[ \t]+)?PostHog\w*\b'
+    excluded:
+      - '/Core/Analytics/PostHogAnalyticsClient\.swift$'
+    message: Use `AnalyticsClient` or `FeatureFlagClient` with an enum case; only PostHogAnalyticsClient imports PostHog.
+    severity: error
+  factory_import:
+    name: FactoryKit import
+    regex: '^[ \t]*(@\w+(\([^)\n]*\))?[ \t]+)*((public|package|internal|fileprivate|private)[ \t]+)?import[ \t]+((struct|class|enum|protocol|typealias|func|let|var)[ \t]+)?FactoryKit\b'
+    excluded:
+      - '(?<!Tests)/Core/DI/'
+      - '(?<!Tests)/App/'
+    message: Wiring lives in `Core/DI/Container.swift`; take dependencies by initializer.
+    severity: error
+  domain_imports_foundation_only:
+    name: Domain imports
+    regex: '^[ \t]*(@\w+(\([^)\n]*\))?[ \t]+)*((public|package|internal|fileprivate|private)[ \t]+)?import[ \t]+(?>((struct|class|enum|protocol|typealias|func|let|var)[ \t]+)?)(?!Foundation\b)\w+'
+    included:
+      - '/Features/[^/]+/Domain/'
+    message: Domain imports Foundation only; put framework, vendor and persistence code in `Data/` or `Presentation/`.
+    severity: error
+  vendor_key_read:
+    name: Vendor key read
+    regex: '(?<=\.)(superwallAPIKey|sentryDSN|postHogAPIKey)\b'
+    match_kinds:
+      - identifier
+    excluded:
+      - 'Tests/'
+      - '/Core/DI/AppEnvironment\.swift$'
+      - '/Core/Configuration/AppConfig\.swift$'
+    message: Only `AppEnvironment` decides on a vendor key; take the client it selects instead.
+    severity: error
+  closed_enum_raw_value:
+    name: Closed enum from raw value
+    regex: '(\b(AnalyticsEvent\.Name|AnalyticsScreen|FeatureFlag|PaywallPlacement)(\.init)?|:[ \t]*(AnalyticsEvent\.Name|AnalyticsScreen|FeatureFlag|PaywallPlacement)\??[ \t]*=[ \t]*\.init)[ \t]*\([ \t]*rawValue[ \t]*:'
+    excluded:
+      - 'Tests/'
+    message: Events, screens, flags and placements are closed enums; add a case instead of building one from a string.
+    severity: error

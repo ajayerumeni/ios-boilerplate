@@ -1,0 +1,15 @@
+# Developer tooling for this repo. Install with: mise install
+# Exact pins; mise.lock records each download URL and checksum. Update a pin with
+# `mise lock --platform macos-arm64` after editing it here.
+#
+# Tools only, on purpose: a [settings] table makes mise refuse this file until each
+# clone runs `mise trust`.
+#
+# mise.lock is lockfile_version 5, which older mise reads as a corrupt file.
+min_version = "2026.11.15"
+
+[tools]
+swiftlint = "0.65.1"
+swiftformat = "0.64.7"
+xcbeautify = "3.2.1"
+lefthook = "2.2.4"

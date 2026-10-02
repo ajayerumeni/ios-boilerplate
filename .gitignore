@@ -1,0 +1,50 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Test output
+TestResults.xcresult/
+*.xcresult
+
+# Secrets and signing
+Config/Secrets.xcconfig
+.asc/
+*.mobileprovision
+*.p12
+*.p8
+*.cer
+*.certSigningRequest
+
+# Agents. Only the shared Claude Code settings and hooks are tracked; restored skills
+# (`make skills`), personal settings and worktrees stay local.
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+.agents/
+
+# Local reference clones, research only
+ref/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log

@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "skills": {
+    "app-store-review": {
+      "source": "safaiyeh/app-store-review-skill",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "6a4974f2927c37db3984d66f9ec10137209049f89d7453ebea0b33181363ead6",
+      "commit": "7197cff003728b660542b37d6b6d0167fe2ec1ed"
+    },
+    "ios-simulator-skill": {
+      "source": "conorluddy/ios-simulator-skill",
+      "sourceType": "github",
+      "skillPath": "ios-simulator-skill/skills/ios-simulator-skill/SKILL.md",
+      "computedHash": "486c485c7296dfe2c5b6af7eb03ba0269be9c170e5d719992a71cff2a9dc8ba7",
+      "commit": "86fb9ba90a438bd2ee7ab640165bd77da396d941"
+    },
+    "swift-concurrency-pro": {
+      "source": "twostraws/Swift-Concurrency-Agent-Skill",
+      "sourceType": "github",
+      "skillPath": "swift-concurrency-pro/SKILL.md",
+      "computedHash": "7114b0d918f5fe384bb357c9887790a167670fe5fbd3b0d837ca75a4ef9ae9bd",
+      "commit": "bee3f69ba17142da148d3c5406f148ed62592b69"
+    },
+    "swift-testing-pro": {
+      "source": "twostraws/Swift-Testing-Agent-Skill",
+      "sourceType": "github",
+      "skillPath": "swift-testing-pro/SKILL.md",
+      "computedHash": "9b4907e1b8fe535b8626a2bf40e7b2857d76f61cec9b2e112e186f62d4a05e20",
+      "commit": "2d6bba14a3c8bf3694f218b92fffe617c41ae43e"
+    }
+  }
+}

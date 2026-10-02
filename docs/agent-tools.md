@@ -1,0 +1,69 @@
+# Agent tools
+
+The setup a clone needs before a coding agent can work in it. Do these once per machine
+and clone, in order. Nothing here is needed to build, test or run the app.
+
+## One-time setup
+
+1. **Pinned tools.** Install mise ([getting started](https://mise.jdx.dev/getting-started.html)),
+   then run `mise install` in the repo.
+2. **Skills.** Run `make skills`. It restores the third-party skills pinned in
+   `skills-lock.json`, then copies `swiftui-specialist`, `swiftui-whats-new-27` and `xctrace`
+   out of the selected Xcode. It needs Node 22.20 or later for `npx`, and Xcode 27.2. Run it
+   again after updating Xcode so Apple's skills match the toolchain.
+3. **Git hooks.** Run `mise exec -- lefthook install`.
+4. **Superwall CLI.** Run `npm install --global superwall`, then `superwall login`, then
+   `superwall skills`. Login opens a browser once and keeps the session in `~/.superwall`.
+   The CLI installs its skills at user scope and keeps them updated, which is why they are
+   not pinned here.
+5. **MCP servers.** Start `claude` in the repo and approve the servers it lists from
+   `.mcp.json`. Then run `/mcp` and sign in to Superwall, Sentry and PostHog. On Sentry's
+   consent screen, leave **Triage Issues** and **Manage Projects & Teams** unticked. They are
+   off by default, and without them the session can read Sentry but not change it.
+6. **Xcode tools.** In Xcode > Settings > Intelligence, under Model Context Protocol, set
+   **Allow External Agents to Use Xcode Tools** to **While Xcode is Open**. Open the project
+   in Xcode before you ask an agent to use it. Xcode shows an alert when an agent connects.
+7. **Simulator control.** The simulator skill drives the simulator through idb, from Meta's
+   Homebrew tap. Homebrew loads formulae from a third-party tap only once you trust them, and
+   `idb` depends on two of them:
+
+   ```bash
+   brew trust --formula facebook/fb/idb-cli facebook/fb/idb-companion
+   brew install facebook/fb/idb
+   ```
+
+8. **App Store Connect (optional, release work only).** Run `brew install asc`, then
+   `asc auth login` with an App Store Connect API key. `asc` keeps credentials in the
+   keychain or in an `.asc/config.json`; the repo's `.asc/` is gitignored.
+
+## What each tool gives an agent
+
+- **Skills:** current guidance from Apple and others on SwiftUI, concurrency, testing,
+  App Review, profiling with `xctrace`, and simulator control.
+- **Superwall MCP:** reads and changes the Superwall account: apps, products, campaigns,
+  paywalls, and analytics queries.
+- **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
+  checks the SDK integration with `superwall doctor`.
+- **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue
+  behind a Sentry link.
+- **PostHog MCP:** reads feature flags, events and insights, and changes flags.
+- **Xcode MCP:** renders previews, lists the issues Xcode reports, and searches Apple's
+  documentation, all inside the open Xcode.
+- **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
+- **asc:** manages TestFlight, metadata, signing and App Store submissions.
+
+## Keeping a session vendor-silent
+
+The app contacts no vendor without `Config/Secrets.xcconfig`. The agent's MCP servers are a
+separate question:
+
+- In an interactive session, Claude Code connects to a server in `.mcp.json` only after you
+  approve it. A server you decline or leave pending is not contacted.
+- `claude -p` and the Agent SDK connect every server in `.mcp.json` without asking, whether or
+  not you approved it. An unsigned-in server is still contacted: it answers that sign-in is
+  required. For a headless run that must stay silent, pass `--strict-mcp-config`, which loads
+  only servers named with `--mcp-config`.
+- To turn a server off for yourself in every session, list it under
+  `disabledMcpjsonServers` in `.claude/settings.local.json`.
+- `make skills` fetches the pinned skills from npm and GitHub with the skills CLI's
+  telemetry turned off.

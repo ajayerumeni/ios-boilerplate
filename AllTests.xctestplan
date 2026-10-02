@@ -1,0 +1,37 @@
+{
+  "configurations" : [
+    {
+      "id" : "2E268531-76BE-4986-BE2E-F7971FD484AB",
+      "name" : "English",
+      "options" : {
+        "language" : "en"
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "environmentVariableEntries" : [
+      {
+        "key" : "DISABLE_INTEGRATIONS",
+        "value" : "1"
+      }
+    ],
+    "testTimeoutsEnabled" : true
+  },
+  "testTargets" : [
+    {
+      "target" : {
+        "containerPath" : "container:Scaffold.xcodeproj",
+        "identifier" : "D5284F3B2B57C6B700BB32E7",
+        "name" : "ScaffoldTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Scaffold.xcodeproj",
+        "identifier" : "D5284F452B57C6B700BB32E7",
+        "name" : "ScaffoldUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

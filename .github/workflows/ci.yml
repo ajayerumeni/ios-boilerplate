@@ -1,0 +1,80 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # The release workflow calls this as its gate, so a TestFlight build passes the same
+  # `make check` a pull request does.
+  workflow_call:
+
+concurrency:
+  # The `ci-` prefix keeps this distinct from the caller's group when run through
+  # workflow_call, where `github.workflow` is the caller's name; a shared group
+  # deadlocks the two.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  # The `xcode-27` image carries several Xcode 27 releases and defaults to an older
+  # one than this, so the select step below is what makes CI build with the
+  # toolchain developers use. `make doctor` warns when a local Xcode differs.
+  XCODE_VERSION: '27.2'
+
+jobs:
+  check:
+    name: make check
+    runs-on: xcode-27
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_${{ env.XCODE_VERSION }}.app/Contents/Developer
+
+      # Installs the tools in mise.toml from mise.lock, cached by default.
+      - name: Install pinned tools
+        uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
+
+      - name: Cache Swift packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/SourcePackages
+          key: ${{ runner.os }}-spm-${{ hashFiles('**/Package.resolved') }}
+          restore-keys: ${{ runner.os }}-spm-
+
+      # Retried: Sentry ships as binary xcframeworks and SwiftPM downloads every one
+      # in the package, so a single flaky GitHub release download otherwise fails the
+      # whole gate on nothing the code did.
+      - name: Resolve Swift packages
+        run: |
+          for attempt in 1 2 3; do
+            xcodebuild -project Scaffold.xcodeproj -scheme Scaffold \
+              -onlyUsePackageVersionsFromResolvedFile -resolvePackageDependencies \
+              -clonedSourcePackagesDirPath "${{ runner.temp }}/SourcePackages" && exit 0
+            echo "resolve attempt $attempt failed; retrying"
+            sleep 15
+          done
+          exit 1
+
+      # Runs the exact same gate developers run locally. One definition, two callers.
+      # PACKAGES_DIR makes the build use the packages resolved and cached above.
+      - name: Run the gate
+        run: make check
+        env:
+          PACKAGES_DIR: ${{ runner.temp }}/SourcePackages
+
+      - name: Upload test results
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ failure() }}
+        with:
+          name: TestResults-${{ github.sha }}.xcresult
+          path: TestResults.xcresult
+          retention-days: 7

@@ -1,0 +1,87 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "A worked example of the data layer: one repository that falls back to its cache, rendered through one state enum." : {
+
+    },
+    "Close" : {
+
+    },
+    "Couldn't check your subscription" : {
+
+    },
+    "Couldn't load" : {
+
+    },
+    "Example user" : {
+
+    },
+    "Home" : {
+
+    },
+    "Loading" : {
+
+    },
+    "No plans are available right now." : {
+
+    },
+    "No subscription found" : {
+
+    },
+    "No user" : {
+
+    },
+    "Nothing loaded yet" : {
+
+    },
+    "OK" : {
+
+    },
+    "Plans couldn't be loaded. Check your connection and try again." : {
+
+    },
+    "Premium feature" : {
+
+    },
+    "Purchases aren't available in this build." : {
+
+    },
+    "Refresh" : {
+
+    },
+    "Restore purchases" : {
+
+    },
+    "See plans" : {
+
+    },
+    "Subscribe to unlock this." : {
+
+    },
+    "The request failed (%lld)." : {
+
+    },
+    "The server is having trouble. Try again shortly." : {
+
+    },
+    "The server sent a response the app could not read." : {
+
+    },
+    "Try again" : {
+
+    },
+    "We couldn't confirm your subscription. Check your connection and try again." : {
+
+    },
+    "We couldn't find an active subscription for your account." : {
+
+    },
+    "You are not allowed to see this." : {
+
+    },
+    "Your purchases couldn't be restored. Please try again." : {
+
+    }
+  },
+  "version" : "1.0"
+}
