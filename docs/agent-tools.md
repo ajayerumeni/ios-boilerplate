@@ -48,8 +48,12 @@ and clone, in order. Nothing here is needed to build, test or run the app.
 - **Superwall MCP:** reads and changes the Superwall account as the signed-in user: apps,
   products, entitlements and entitlement grants, campaigns, paywalls (publishing included),
   webhooks, users, analytics queries, raw API calls, and App Store Connect and Apple Search
-  Ads through Superwall. Its destructive tools do not ask for confirmation; AGENTS.md lists
-  what needs the owner's go-ahead.
+  Ads through Superwall. Its tools never ask for confirmation themselves, so
+  `.claude/settings.json` makes Claude ask before any tool whose name marks a change:
+  create, update, delete, duplicate, publish, archive, release, retry, secret rotation,
+  entitlement grants, users, App Store Connect, Search Ads and the raw write calls. The
+  rules follow Superwall's `<resource>_<verb>` tool names, so recheck them when the CLI
+  adds a verb.
 - **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
   checks the SDK integration with `superwall doctor`.
 - **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue
@@ -57,7 +61,10 @@ and clone, in order. Nothing here is needed to build, test or run the app.
 - **PostHog MCP:** reads feature flags, events and insights, and changes flags. It is one
   `exec` tool, so a permission rule cannot tell a read from a write.
 - **Xcode MCP:** renders previews, lists the issues Xcode reports, and searches Apple's
-  documentation, all inside the open Xcode.
+  documentation, all inside the open Xcode. Builds, tests and file edits go through `make`
+  and Claude's own edit tools, where the format-and-lint hook sees every change; turn the
+  bridge's build, test and file-writing tools off under Xcode > Settings > Intelligence >
+  Permissions.
 - **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
 - **asc:** manages TestFlight, metadata, signing and App Store submissions.
 

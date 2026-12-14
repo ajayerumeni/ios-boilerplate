@@ -166,6 +166,12 @@ clients.
 
 <br/>
 
+Store these on a `testflight` environment (Settings → Environments), not as repository
+secrets, and set its deployment branches to the pattern `release/**`. The release job runs
+in that environment, so the signing certificate and App Store Connect key are released only
+to a run from a release branch; a workflow pushed to any other branch cannot read them. The
+environment appears after the first release run, or create it by hand first.
+
 | Secret | Purpose |
 |---|---|
 | `BUILD_CERTIFICATE_BASE64` | base64 of the distribution `.p12` |

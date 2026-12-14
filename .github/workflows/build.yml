@@ -30,6 +30,10 @@ jobs:
   build:
     name: Deploy to TestFlight
     needs: gate
+    # The signing and App Store Connect secrets live on this environment, which only
+    # `release/**` may deploy from (README → Release secrets). Repository-level secrets
+    # would be readable by any workflow on any branch someone with write access pushes.
+    environment: testflight
     runs-on: xcode-27
     timeout-minutes: 60
     env:

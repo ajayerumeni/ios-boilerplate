@@ -109,7 +109,7 @@ private struct PaywallUpsellView: View {
     let restore: () async -> Void
 
     var body: some View {
-        VStack(spacing: theme.spacing.md) {
+        PaywallGateScreen(accessibilityIdentifier: "paywallUpsell") {
             Image(systemName: "lock.fill")
                 .font(theme.font.screenTitle)
                 .foregroundStyle(theme.color.accent)
@@ -147,10 +147,6 @@ private struct PaywallUpsellView: View {
                     .multilineTextAlignment(.center)
             }
         }
-        .padding(theme.spacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(theme.color.background)
-        .accessibilityIdentifier("paywallUpsell")
     }
 }
 
@@ -163,7 +159,7 @@ private struct PaywallGateFailureView: View {
     let retry: () async -> Void
 
     var body: some View {
-        VStack(spacing: theme.spacing.md) {
+        PaywallGateScreen(accessibilityIdentifier: "paywallGateFailure") {
             Image(systemName: "exclamationmark.triangle")
                 .font(theme.font.screenTitle)
                 .foregroundStyle(theme.color.danger)
@@ -186,10 +182,32 @@ private struct PaywallGateFailureView: View {
             .accessibilityIdentifier("retryEntitlementButton")
             .padding(.top, theme.spacing.sm)
         }
-        .padding(theme.spacing.xl)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
+
+/// The frame both full-screen states share: centred while the content fits, scrolling once
+/// it does not. At the largest accessibility text sizes these screens outgrow the display,
+/// and a fixed-height stack would push the retry and restore buttons out of reach.
+private struct PaywallGateScreen<Content: View>: View {
+    @Environment(\.theme) private var theme
+
+    let accessibilityIdentifier: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: theme.spacing.md, content: content)
+                    .padding(theme.spacing.xl)
+                    // The minimum height is what centres short content in the viewport.
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                    // On the content, not the `ScrollView`, for the reason `HomeView` gives.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier(accessibilityIdentifier)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
         .background(theme.color.background)
-        .accessibilityIdentifier("paywallGateFailure")
     }
 }
 

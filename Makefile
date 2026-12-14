@@ -26,7 +26,7 @@ CI_XCODE := $(shell sed -nE "s/^ *XCODE_VERSION: '([^']+)'.*/\1/p" .github/workf
 PACKAGES_DIR ?=
 XCODEBUILD   := xcodebuild $(if $(PACKAGES_DIR),-clonedSourcePackagesDirPath '$(PACKAGES_DIR)')
 
-SKILLS_CLI   := DISABLE_TELEMETRY=1 npx -y skills@1.9.1
+SKILLS_CLI   := DISABLE_TELEMETRY=1 npx -y skills@1.10.1
 APPLE_SKILLS := swiftui-specialist swiftui-whats-new-27 xctrace
 
 help: ## Show available targets
