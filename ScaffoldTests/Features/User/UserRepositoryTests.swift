@@ -12,6 +12,7 @@ import Testing
 ///
 /// Driven through a real `HTTPClient` against a stubbed `URLProtocol`, so the request, the
 /// status check and the cache are all the shipping code.
+@Suite(.timeLimit(.minutes(1)))
 struct UserRepositoryTests {
     @Test func `a successful read is cached`() async throws {
         let store = InMemoryStore()

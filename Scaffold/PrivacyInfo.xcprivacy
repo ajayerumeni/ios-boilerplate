@@ -7,8 +7,8 @@
 	     a static xcframework, so its declarations are repeated here.
 
 	     The collected-data entries below are what Sentry (crash, performance, other
-	     diagnostics) and PostHog (product interaction, other usage) send once a key is
-	     configured. All are "not linked to the user" and "not used for tracking" —
+	     diagnostics) and PostHog (product interaction, other usage, coarse location)
+	     send once a key is configured. All are "not linked to the user" and "not used for tracking" —
 	     and that stays true only while `identify` and `setUser` receive an opaque ID.
 	     Send an email address and you must add Contact Info and mark it linked.
 
@@ -83,6 +83,20 @@
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherUsageData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+		<!-- PostHog derives it from the IP address. Remove with `disableGeoIp`; see
+		     docs/observability.md. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCoarseLocation</string>
 			<key>NSPrivacyCollectedDataTypeLinked</key>
 			<false/>
 			<key>NSPrivacyCollectedDataTypeTracking</key>

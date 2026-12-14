@@ -61,8 +61,8 @@ to try the unconfigured app on a keyed clone.
 
 ## Release builds
 
-`build.yml` writes `Config/Secrets.xcconfig` from repository secrets of the same names before
-it archives. A secret left unset is left out of the file, so that integration ships as its
+`build.yml` writes `Config/Secrets.xcconfig` from the secrets of the same names on the
+`testflight` environment before it archives. A secret left unset is left out of the file, so that integration ships as its
 no-op. The full list is in the README's release secrets.
 
 ## Two traps this layout already works around

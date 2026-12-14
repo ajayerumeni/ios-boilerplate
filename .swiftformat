@@ -27,3 +27,5 @@
 --enable redundantParens
 --enable sortImports
 --enable wrapMultilineStatementBraces
+# Default rules before SwiftFormat 0.64.8 made them opt-in; kept so one-line bodies stay wrapped.
+--enable wrapFunctionBodies,wrapIfExpressionBodies,wrapIfStatementBodies,wrapLoopBodies,wrapPropertyBodies

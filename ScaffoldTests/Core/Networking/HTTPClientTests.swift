@@ -10,9 +10,7 @@ import Testing
 /// The reason `HTTPClient` exists is that `URLSession` hands back a 500's error page as
 /// `Data` and lets it fail during decoding instead. These assert the status check, which is
 /// the only behaviour the type adds.
-///
-/// Serialized only for `lastRequest`, the single piece of shared state in the stub.
-@Suite(.serialized)
+@Suite(.timeLimit(.minutes(1)))
 struct HTTPClientTests {
     @Test func `decodes a 200 body`() async throws {
         let user: User = try await Self.client(host: "api.test").get("user")
@@ -21,11 +19,9 @@ struct HTTPClientTests {
     }
 
     @Test func `sends the user agent`() async throws {
-        StubURLProtocol.lastRequest = nil
+        let echo: StubURLProtocol.Body = try await Self.client(host: "api.test").get("user")
 
-        let _: User = try await Self.client(host: "api.test").get("user")
-
-        #expect(StubURLProtocol.lastRequest?.value(forHTTPHeaderField: "User-Agent") == "Test/1.0")
+        #expect(echo.userAgent == "Test/1.0")
     }
 
     /// The case the type exists for: a body that would decode cleanly is still a failure.

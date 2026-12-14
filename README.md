@@ -166,6 +166,12 @@ clients.
 
 <br/>
 
+Create a `testflight` environment (Settings → Environments) before the first release run,
+store these on it rather than as repository secrets, and limit its deployment branches to
+the pattern `release/*`, which matches the `release/<version>` branches above. The release
+job runs in that environment, so the signing certificate and App Store Connect key reach
+only a run from a release branch; a workflow pushed to any other branch cannot read them.
+
 | Secret | Purpose |
 |---|---|
 | `BUILD_CERTIFICATE_BASE64` | base64 of the distribution `.p12` |
@@ -195,6 +201,11 @@ with `asc status --app APP_ID`.
 - Link the privacy policy inside the app as well as in App Store Connect
   ([5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
   No screen here links to one; add it.
+- Every paywall links the Terms of Use and the Privacy Policy
+  ([3.1.2(c)](https://developer.apple.com/app-store/review/guidelines/#subscriptions)); see
+  [`docs/purchases.md`](docs/purchases.md).
+- Replace what still belongs to the template: `LICENSE`, `SECURITY.md`'s reporting
+  address, the repository URLs in `.github/ISSUE_TEMPLATE/` and the README's CI badge.
 - Answer the age-rating questionnaire's Shared Location and Dating and Relationships
   descriptors; every app needs them by January 12, 2027
   ([Apple](https://developer.apple.com/news/?id=yxkh08us)).

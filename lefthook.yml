@@ -22,10 +22,10 @@ commit-msg:
       run: ./scripts/check-commit-msg.sh {1}
 
 # Pre-push is advisory, not a security control. `git push --no-verify` bypasses it,
-# and lefthook skips these jobs when it cannot compute a push file list — which
-# happens on force pushes and when local has diverged from the remote. Verified
-# against lefthook 2.2.4: `skip_empty` is not in its schema (`lefthook validate`
-# rejects it), so do not reach for it.
+# and lefthook skips every pre-push job when no file differs between HEAD and what it
+# compares against (`@{push}`, or the default branch for a new branch) — for example a
+# new branch with no new commits. Verified against lefthook 2.3.2: `skip_empty` is not
+# in its schema (`lefthook validate` rejects it), so do not reach for it.
 #
 # The control that actually holds is a server-side GitHub ruleset on main. See README.
 pre-push:

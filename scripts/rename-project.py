@@ -177,7 +177,9 @@ def main():
     print("     no transparency. Xcode derives every other size from it.")
     print("  3. the rest of the README's Setup: mise install, mise exec -- lefthook install,")
     print("     make check (coding agents also need make skills)")
-    print(f"  4. git add -A && git commit -m 'chore: rename to {new}'")
+    print("  4. replace what still belongs to the template: LICENSE, SECURITY.md, the URLs in")
+    print("     .github/ISSUE_TEMPLATE/ and the README's CI badge.")
+    print(f"  5. git add -A && git commit -m 'chore: rename to {new}'")
     print(f"\n{dim('This script has done its job — delete it.')}")
 
 
