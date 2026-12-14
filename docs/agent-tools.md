@@ -12,14 +12,18 @@ and clone, in order. Nothing here is needed to build, test or run the app.
    out of the selected Xcode. It needs Node 22.20 or later for `npx`, and Xcode 27.2. Run it
    again after updating Xcode so Apple's skills match the toolchain.
 3. **Git hooks.** Run `mise exec -- lefthook install`.
-4. **Superwall CLI.** Run `npm install --global superwall`, then `superwall login`, then
-   `superwall skills`. Login opens a browser once and keeps the session in `~/.superwall`.
-   The CLI installs its skills at user scope and keeps them updated, which is why they are
-   not pinned here.
+4. **Superwall CLI.** Run `npm install --global superwall`, then `superwall login`. Login
+   opens a browser once, keeps the session in `~/.superwall`, and installs Superwall's agent
+   skills at user scope. The CLI upgrades itself and those skills, which is why neither is
+   pinned here: under mise its self-upgrade would install a second global copy. In CI use
+   `superwall login --api-key <key>`; set `SUPERWALL_TELEMETRY_DISABLED=1` to turn off its
+   usage events.
 5. **MCP servers.** Start `claude` in the repo and approve the servers it lists from
    `.mcp.json`. Then run `/mcp` and sign in to Superwall, Sentry and PostHog. On Sentry's
-   consent screen, leave **Triage Issues** and **Manage Projects & Teams** unticked. They are
-   off by default, and without them the session can read Sentry but not change it.
+   consent screen, leave **Triage Issues**, **Manage Projects & Teams** and **Approve
+   Snapshots** unticked; they are off by default. The session can then read Sentry and start
+   Seer analyses, but cannot resolve, assign or reconfigure anything. Untick **Seer** too if
+   agent runs should not spend your Seer quota.
 6. **Xcode tools.** In Xcode > Settings > Intelligence, under Model Context Protocol, set
    **Allow External Agents to Use Xcode Tools** to **While Xcode is Open**. Open the project
    in Xcode before you ask an agent to use it. Xcode shows an alert when an agent connects.
@@ -34,19 +38,24 @@ and clone, in order. Nothing here is needed to build, test or run the app.
 
 8. **App Store Connect (optional, release work only).** Run `brew install asc`, then
    `asc auth login` with an App Store Connect API key. `asc` keeps credentials in the
-   keychain or in an `.asc/config.json`; the repo's `.asc/` is gitignored.
+   keychain or in an `.asc/config.json`; the repo's `.asc/` is gitignored. `asc
+   install-skills` adds its release skills.
 
 ## What each tool gives an agent
 
 - **Skills:** current guidance from Apple and others on SwiftUI, concurrency, testing,
   App Review, profiling with `xctrace`, and simulator control.
-- **Superwall MCP:** reads and changes the Superwall account: apps, products, campaigns,
-  paywalls, and analytics queries.
+- **Superwall MCP:** reads and changes the Superwall account as the signed-in user: apps,
+  products, entitlements and entitlement grants, campaigns, paywalls (publishing included),
+  webhooks, users, analytics queries, raw API calls, and App Store Connect and Apple Search
+  Ads through Superwall. Its destructive tools do not ask for confirmation; AGENTS.md lists
+  what needs the owner's go-ahead.
 - **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
   checks the SDK integration with `superwall doctor`.
 - **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue
   behind a Sentry link.
-- **PostHog MCP:** reads feature flags, events and insights, and changes flags.
+- **PostHog MCP:** reads feature flags, events and insights, and changes flags. It is one
+  `exec` tool, so a permission rule cannot tell a read from a write.
 - **Xcode MCP:** renders previews, lists the issues Xcode reports, and searches Apple's
   documentation, all inside the open Xcode.
 - **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
@@ -65,5 +74,8 @@ separate question:
   only servers named with `--mcp-config`.
 - To turn a server off for yourself in every session, list it under
   `disabledMcpjsonServers` in `.claude/settings.local.json`.
+- The `Read` deny rules in `.claude/settings.json` stop Claude's file tools and plain `cat`,
+  not a recursive `grep` or a script that opens the file itself. Keep real keys out of a
+  clone you hand to an unattended agent.
 - `make skills` fetches the pinned skills from npm and GitHub with the skills CLI's
   telemetry turned off.

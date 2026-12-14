@@ -27,7 +27,12 @@ entitled, the SDK is never configured, and no request leaves the device.
    Connect API key, an In-App Purchase key and App Store Server Notifications; "Set up with
    Apple" does all three. The notifications are how refunds, renewals and billing retries
    reach Superwall without the app open.
-5. **Test.** `superwall products storekit --out <file>` writes a StoreKit configuration file
+5. **Legal links.** Apple requires a subscription's purchase screen to link the Terms of Use
+   (EULA) and the Privacy Policy
+   ([3.1.2(c)](https://developer.apple.com/app-store/review/guidelines/#subscriptions)).
+   The paywall is that screen, so add both links in the paywall editor of every paywall,
+   and the EULA link to the app's description in App Store Connect.
+6. **Test.** `superwall products storekit --out <file>` writes a StoreKit configuration file
    from the dashboard's products; select it in the scheme's Run options for local purchases.
    Superwall's [Test Mode](https://superwall.com/docs/ios/guides/test-mode) simulates
    purchases with no file or sandbox account. Webhooks and revenue tracking need real

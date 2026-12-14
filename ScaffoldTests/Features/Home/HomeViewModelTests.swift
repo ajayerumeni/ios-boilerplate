@@ -6,6 +6,7 @@
 import Testing
 @testable import Scaffold
 
+@Suite(.timeLimit(.minutes(1)))
 @MainActor
 struct HomeViewModelTests {
     @Test func `starts empty`() {

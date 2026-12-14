@@ -109,7 +109,9 @@ Connect, answer:
 
 - Diagnostics → Crash Data, Performance Data, Other Diagnostic Data (Sentry)
 - Usage Data → Product Interaction, Other Usage Data (PostHog)
-- Purchases → Purchase History (Superwall)
+- Purchases → Purchase History (Superwall). From 4.20 the SDK also sends Superwall a hashed
+  list of the third-party modules linked into the app; it describes the build, not the user,
+  and stops only with `eventTrackingBehavior = .none`.
 - Location → Coarse Location (PostHog), unless `disableGeoIp` is set. PostHog infers location
   from the IP address, and Apple asks for the data types an IP address is used for
   ([app privacy details](https://developer.apple.com/app-store/app-privacy-details/)).

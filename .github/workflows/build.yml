@@ -6,9 +6,11 @@ on:
     branches:
       - 'release/**'
 
+# Queued, not cancelled: cancelling a deploy can kill it halfway through the TestFlight
+# upload.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -18,7 +20,7 @@ env:
   SCHEME: Scaffold
   ARCHIVE_PATH: Scaffold.xcarchive
   EXPORT_OPTIONS_PLIST: ExportOptions.plist
-  SENTRY_CLI_VERSION: 3.8.2
+  SENTRY_CLI_VERSION: 3.8.4
 
 jobs:
   gate:
@@ -31,14 +33,16 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
-      # Optional. Absent means the dSYM upload step is skipped.
-      SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-      SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
-      SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
+      # Optional. Absent means the dSYM upload step is skipped. Only the flag lives at job
+      # level: the token itself is scoped to the upload step, so xcodebuild and the build
+      # scripts and plugins of third-party packages never see it.
+      SENTRY_ENABLED: ${{ secrets.SENTRY_AUTH_TOKEN != '' && secrets.SENTRY_ORG != '' && secrets.SENTRY_PROJECT != '' }}
 
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     # Reads ci.yml's pin, so a release builds with exactly the gated toolchain.
     - name: Select Xcode
@@ -101,36 +105,47 @@ jobs:
         p12-password: ${{ secrets.P12_PASSWORD }}
         keychain-password: ${{ secrets.KEYCHAIN_PASSWORD }}
 
+    # Secrets reach `run:` through `env:`, never `${{ }}` inside the script, so a value is
+    # never parsed as shell. umask keeps the key readable by the runner user only.
     - name: Install App Store Connect API key
+      env:
+        ASC_KEY_BASE64: ${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}
       run: |
-        APP_STORE_CONNECT_API_KEY_PATH="${{ runner.temp }}/AuthKey.p8"
-        echo "APP_STORE_CONNECT_API_KEY_PATH=$APP_STORE_CONNECT_API_KEY_PATH" >> "$GITHUB_ENV"
-        echo -n "${{ secrets.APP_STORE_CONNECT_API_KEY_BASE64 }}" | base64 --decode -o "$APP_STORE_CONNECT_API_KEY_PATH"
+        umask 077
+        key_path="$RUNNER_TEMP/AuthKey.p8"
+        printf '%s' "$ASC_KEY_BASE64" | base64 --decode -o "$key_path"
+        echo "APP_STORE_CONNECT_API_KEY_PATH=$key_path" >> "$GITHUB_ENV"
 
     - name: Archive build
+      env:
+        ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
       run: |
         xcodebuild clean archive \
-          -project "${{ env.XCODE_PROJECT }}" \
-          -scheme "${{ env.SCHEME }}" \
+          -project "$XCODE_PROJECT" \
+          -scheme "$SCHEME" \
           -destination generic/platform=iOS \
-          -archivePath "${{ runner.temp }}/${{ env.ARCHIVE_PATH }}" \
+          -archivePath "$RUNNER_TEMP/$ARCHIVE_PATH" \
           -allowProvisioningUpdates \
-          -authenticationKeyPath "${{ env.APP_STORE_CONNECT_API_KEY_PATH }}" \
-          -authenticationKeyID ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }} \
-          -authenticationKeyIssuerID ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }} \
-          -clonedSourcePackagesDirPath "${{ runner.temp }}/SourcePackages" \
+          -authenticationKeyPath "$APP_STORE_CONNECT_API_KEY_PATH" \
+          -authenticationKeyID "$ASC_KEY_ID" \
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+          -clonedSourcePackagesDirPath "$RUNNER_TEMP/SourcePackages" \
           -disableAutomaticPackageResolution
 
     - name: Upload to TestFlight
+      env:
+        ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }}
+        ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }}
       run: |
         xcodebuild -exportArchive \
           -allowProvisioningUpdates \
-          -authenticationKeyPath "${{ env.APP_STORE_CONNECT_API_KEY_PATH }}" \
-          -authenticationKeyID ${{ secrets.APP_STORE_CONNECT_API_KEY_ID }} \
-          -authenticationKeyIssuerID ${{ secrets.APP_STORE_CONNECT_API_KEY_ISSUER_ID }} \
-          -archivePath "${{ runner.temp }}/${{ env.ARCHIVE_PATH }}" \
-          -exportPath ${{ env.ARCHIVE_PATH }} \
-          -exportOptionsPlist ${{ env.EXPORT_OPTIONS_PLIST }}
+          -authenticationKeyPath "$APP_STORE_CONNECT_API_KEY_PATH" \
+          -authenticationKeyID "$ASC_KEY_ID" \
+          -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+          -archivePath "$RUNNER_TEMP/$ARCHIVE_PATH" \
+          -exportPath "$RUNNER_TEMP/export" \
+          -exportOptionsPlist "$EXPORT_OPTIONS_PLIST"
 
     # Sentry needs the dSYMs to symbolicate crashes, and since Xcode 14 App Store
     # Connect no longer lets you download them, so this is the only copy. The whole
@@ -141,18 +156,32 @@ jobs:
     # The checksum is the published digest of the release's arm64 asset (the runner's
     # architecture); bump it together with SENTRY_CLI_VERSION.
     - name: Upload dSYMs to Sentry
-      if: ${{ env.SENTRY_AUTH_TOKEN != '' && env.SENTRY_ORG != '' && env.SENTRY_PROJECT != '' }}
+      if: ${{ env.SENTRY_ENABLED == 'true' }}
+      env:
+        SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
+        SENTRY_PROJECT: ${{ secrets.SENTRY_PROJECT }}
       run: |
         cli="$RUNNER_TEMP/sentry-cli"
         curl -fsSL --retry 3 -o "$cli" \
           "https://github.com/getsentry/sentry-cli/releases/download/$SENTRY_CLI_VERSION/sentry-cli-Darwin-arm64"
-        echo "c80d92b6d34eb64fe7402f56cc7968fbb15aab1c763254ad428b55cc98ec7dcf  $cli" | shasum -a 256 -c -
+        echo "fb14923cff95ee5192459e56169b1278bcea575817702b549d3f9c34c25e09f4  $cli" | shasum -a 256 -c -
         chmod +x "$cli"
         "$cli" debug-files upload --include-sources --wait \
-          "${{ runner.temp }}/${{ env.ARCHIVE_PATH }}/dSYMs"
+          "$RUNNER_TEMP/$ARCHIVE_PATH/dSYMs"
 
     - name: Upload build artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: ${{ env.SCHEME }}-${{ github.sha }}.xcarchive
         path: ${{ runner.temp }}/${{ env.ARCHIVE_PATH }}
+        retention-days: 14
+        if-no-files-found: error
+
+    # Hosted runners are discarded after the job, but a self-hosted one is not: the
+    # keychain, certificate and API key would outlive the build.
+    - name: Remove signing material
+      if: ${{ always() }}
+      run: |
+        security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+        rm -f "$RUNNER_TEMP/build_certificate.p12" "$RUNNER_TEMP/AuthKey.p8"

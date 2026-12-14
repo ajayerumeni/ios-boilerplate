@@ -195,6 +195,11 @@ with `asc status --app APP_ID`.
 - Link the privacy policy inside the app as well as in App Store Connect
   ([5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
   No screen here links to one; add it.
+- Every paywall links the Terms of Use and the Privacy Policy
+  ([3.1.2(c)](https://developer.apple.com/app-store/review/guidelines/#subscriptions)); see
+  [`docs/purchases.md`](docs/purchases.md).
+- Replace what still belongs to the template: `LICENSE`, `SECURITY.md`'s reporting
+  address, the repository URLs in `.github/ISSUE_TEMPLATE/` and the README's CI badge.
 - Answer the age-rating questionnaire's Shared Location and Dating and Relationships
   descriptors; every app needs them by January 12, 2027
   ([Apple](https://developer.apple.com/news/?id=yxkh08us)).

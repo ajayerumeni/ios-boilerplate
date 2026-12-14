@@ -58,7 +58,13 @@
     "Subscribe to unlock this." : {
 
     },
+    "Tap Refresh to pull the sample user through the stack." : {
+
+    },
     "The request failed (%lld)." : {
+
+    },
+    "The request succeeded but came back without one." : {
 
     },
     "The server is having trouble. Try again shortly." : {

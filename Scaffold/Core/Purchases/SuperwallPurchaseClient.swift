@@ -38,8 +38,9 @@ final class SuperwallPurchaseClient: PurchaseClient {
         options.paywalls.restoreFailed.message =
             String(localized: "We couldn't find an active subscription for your account.")
         options.paywalls.restoreFailed.closeButtonTitle = String(localized: "OK")
-        #if !DEBUG
-            options.logging.level = .warn
+        // The SDK defaults to `.warn` from 4.20; Debug keeps the request-level detail.
+        #if DEBUG
+            options.logging.level = .info
         #endif
         Superwall.configure(apiKey: apiKey, options: options)
     }

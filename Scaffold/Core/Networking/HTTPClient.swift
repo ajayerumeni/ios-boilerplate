@@ -26,7 +26,11 @@ nonisolated struct HTTPClient: Sendable {
         self.session = session
     }
 
-    func get<Value: Decodable>(_ path: String) async throws -> Value {
+    /// `@concurrent` because approachable concurrency otherwise runs a `nonisolated` async
+    /// function on its caller's actor, which would put the decode of every response on the
+    /// main thread.
+    @concurrent
+    func get<Value: Decodable & Sendable>(_ path: String) async throws -> Value {
         var request = URLRequest(url: baseURL.appending(path: path))
         request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
         request.setValue("application/json", forHTTPHeaderField: "Accept")

@@ -117,6 +117,7 @@ private struct PaywallUpsellView: View {
             Text("Premium feature")
                 .font(theme.font.sectionTitle)
                 .foregroundStyle(theme.color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             if isPaywallAvailable {
                 Text("Subscribe to unlock this.")
@@ -170,6 +171,7 @@ private struct PaywallGateFailureView: View {
             Text("Couldn't check your subscription")
                 .font(theme.font.sectionTitle)
                 .foregroundStyle(theme.color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
                 .multilineTextAlignment(.center)
 
             Text(error.message)

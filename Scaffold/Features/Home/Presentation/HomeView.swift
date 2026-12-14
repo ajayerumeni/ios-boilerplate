@@ -55,6 +55,7 @@ private struct HomeHeader: View {
             Text("Home")
                 .font(theme.font.screenTitle)
                 .foregroundStyle(theme.color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
 
             Text(
                 "A worked example of the data layer: one repository that falls back to its cache, rendered through one state enum.",
@@ -62,7 +63,6 @@ private struct HomeHeader: View {
             .font(theme.font.body)
             .foregroundStyle(theme.color.textSecondary)
         }
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -77,7 +77,7 @@ private struct HomeStateView: View {
             HomeMessage(
                 icon: "person.crop.circle.dashed",
                 title: "Nothing loaded yet",
-                message: "Tap Refresh to pull the sample user through the stack.",
+                message: Text("Tap Refresh to pull the sample user through the stack."),
             )
         case .loading:
             HomeUserCardPlaceholder()
@@ -88,14 +88,14 @@ private struct HomeStateView: View {
                 HomeMessage(
                     icon: "person.crop.circle.badge.questionmark",
                     title: "No user",
-                    message: "The request succeeded but came back without one.",
+                    message: Text("The request succeeded but came back without one."),
                 )
             }
         case let .failed(error):
             HomeMessage(
                 icon: "exclamationmark.triangle",
                 title: "Couldn't load",
-                message: error.message,
+                message: Text(verbatim: error.message),
                 isError: true,
             )
         }
@@ -158,7 +158,9 @@ private struct HomeMessage: View {
 
     let icon: String
     let title: LocalizedStringKey
-    let message: String
+    /// A `Text` rather than a `String`: fixed copy goes through the string catalog while a
+    /// runtime error message stays verbatim, and `Text(someString)` would skip localization.
+    let message: Text
     var isError = false
 
     var body: some View {
@@ -171,7 +173,7 @@ private struct HomeMessage: View {
                 .font(theme.font.sectionTitle)
                 .foregroundStyle(theme.color.textPrimary)
 
-            Text(message)
+            message
                 .font(theme.font.caption)
                 .foregroundStyle(theme.color.textSecondary)
         }

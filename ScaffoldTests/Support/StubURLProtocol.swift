@@ -12,12 +12,12 @@ import Foundation
 /// 200 — because `URLSessionConfiguration` only accepts a `URLProtocol` *type*. Reading the
 /// intended status out of static storage instead would have every parallel test case
 /// picking up whichever status a sibling set last.
+///
+/// For the same reason the request's `User-Agent` is echoed back in the body rather than
+/// recorded in a static: the stub holds no mutable state, so every suite using it can run
+/// in parallel.
 final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     static let email = "remote@example.com"
-
-    /// The only mutable state left. Read by the one test that asserts on request headers,
-    /// which is why that suite is `.serialized`.
-    nonisolated(unsafe) static var lastRequest: URLRequest?
 
     /// A session that answers every request through this protocol. `.ephemeral` so nothing
     /// is cached between tests.
@@ -44,8 +44,6 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
     }
 
     override func startLoading() {
-        Self.lastRequest = request
-
         guard
             let url = request.url,
             let response = HTTPURLResponse(
@@ -60,9 +58,16 @@ final class StubURLProtocol: URLProtocol, @unchecked Sendable {
         }
 
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
-        client?.urlProtocol(self, didLoad: Data(#"{"email":"\#(Self.email)"}"#.utf8))
+        let body = Body(email: Self.email, userAgent: request.value(forHTTPHeaderField: "User-Agent"))
+        client?.urlProtocol(self, didLoad: (try? JSONEncoder().encode(body)) ?? Data())
         client?.urlProtocolDidFinishLoading(self)
     }
 
     override func stopLoading() {}
+
+    /// Decodes as a `User` and, for the header test, as itself.
+    struct Body: Codable, Sendable {
+        let email: String
+        let userAgent: String?
+    }
 }
