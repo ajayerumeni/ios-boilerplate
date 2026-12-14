@@ -50,13 +50,13 @@ nonisolated struct HTTPClient: Sendable {
 
 /// Transport failures stay as `URLError` and decode failures stay as `DecodingError` —
 /// both already say what went wrong. This covers only what `URLSession` does not.
-enum HTTPError: Error, Equatable {
+nonisolated enum HTTPError: Error, Equatable {
     /// A response that is not HTTP. Only reachable through a custom `URLProtocol`.
     case notHTTP
     case status(Int)
 }
 
-extension HTTPError: LocalizedError {
+nonisolated extension HTTPError: LocalizedError {
     /// Without this, `PresentableError` shows "The operation couldn't be completed
     /// (Scaffold.HTTPError error 1.)" on screen.
     var errorDescription: String? {

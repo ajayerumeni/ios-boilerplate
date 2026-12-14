@@ -166,11 +166,11 @@ clients.
 
 <br/>
 
-Store these on a `testflight` environment (Settings → Environments), not as repository
-secrets, and set its deployment branches to the pattern `release/**`. The release job runs
-in that environment, so the signing certificate and App Store Connect key are released only
-to a run from a release branch; a workflow pushed to any other branch cannot read them. The
-environment appears after the first release run, or create it by hand first.
+Create a `testflight` environment (Settings → Environments) before the first release run,
+store these on it rather than as repository secrets, and limit its deployment branches to
+the pattern `release/*`, which matches the `release/<version>` branches above. The release
+job runs in that environment, so the signing certificate and App Store Connect key reach
+only a run from a release branch; a workflow pushed to any other branch cannot read them.
 
 | Secret | Purpose |
 |---|---|

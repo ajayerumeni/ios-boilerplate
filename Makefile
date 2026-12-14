@@ -72,8 +72,9 @@ format-check: ## Fail if sources are unformatted
 lint: ## Fail on lint violations
 	@$(TOOL) swiftlint lint --strict
 
-# Release, because `test` already compiles Debug and Release-only code (`#if !DEBUG`,
-# the production build environment) is otherwise first compiled by the TestFlight archive.
+# Release, because `test` already compiles Debug and Release-only code (the `#else` side of
+# `#if DEBUG`, the production build environment) is otherwise first compiled by the
+# TestFlight archive.
 build: ## Build the Release configuration for the simulator
 	@$(REQUIRE_SIM)
 	@set -o pipefail && $(XCODEBUILD) build \

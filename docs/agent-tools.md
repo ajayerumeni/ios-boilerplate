@@ -14,8 +14,8 @@ and clone, in order. Nothing here is needed to build, test or run the app.
 3. **Git hooks.** Run `mise exec -- lefthook install`.
 4. **Superwall CLI.** Run `npm install --global superwall`, then `superwall login`. Login
    opens a browser once, keeps the session in `~/.superwall`, and installs Superwall's agent
-   skills at user scope. The CLI upgrades itself and those skills, which is why neither is
-   pinned here: under mise its self-upgrade would install a second global copy. In CI use
+   skills at user scope. It keeps those skills current and says when a new CLI is out
+   (`superwall upgrade`); neither is pinned here because both track the live service. In CI use
    `superwall login --api-key <key>`; set `SUPERWALL_TELEMETRY_DISABLED=1` to turn off its
    usage events.
 5. **MCP servers.** Start `claude` in the repo and approve the servers it lists from
@@ -52,8 +52,9 @@ and clone, in order. Nothing here is needed to build, test or run the app.
   `.claude/settings.json` makes Claude ask before any tool whose name marks a change:
   create, update, delete, duplicate, publish, archive, release, retry, secret rotation,
   entitlement grants, users, App Store Connect, Search Ads and the raw write calls. The
-  rules follow Superwall's `<resource>_<verb>` tool names, so recheck them when the CLI
-  adds a verb.
+  rules match Superwall's `<resource>_<verb>` tool names by verb, so a write tool with a verb
+  they do not list would run unasked: after signing in, compare `/mcp`'s tool list with
+  them, and again when the CLI adds commands.
 - **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
   checks the SDK integration with `superwall doctor`.
 - **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue

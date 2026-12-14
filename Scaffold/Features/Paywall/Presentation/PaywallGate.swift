@@ -188,6 +188,9 @@ private struct PaywallGateFailureView: View {
 /// The frame both full-screen states share: centred while the content fits, scrolling once
 /// it does not. At the largest accessibility text sizes these screens outgrow the display,
 /// and a fixed-height stack would push the retry and restore buttons out of reach.
+///
+/// `ViewThatFits` rather than a `GeometryReader` sizing a `ScrollView`: a gate placed inside
+/// a parent `ScrollView` gets no height to read, and the reader would collapse to nothing.
 private struct PaywallGateScreen<Content: View>: View {
     @Environment(\.theme) private var theme
 
@@ -195,19 +198,32 @@ private struct PaywallGateScreen<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        GeometryReader { proxy in
+        ViewThatFits(in: .vertical) {
+            PaywallGateScreenStack(accessibilityIdentifier: accessibilityIdentifier, content: content)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+
             ScrollView {
-                VStack(spacing: theme.spacing.md, content: content)
-                    .padding(theme.spacing.xl)
-                    // The minimum height is what centres short content in the viewport.
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
-                    // On the content, not the `ScrollView`, for the reason `HomeView` gives.
-                    .accessibilityElement(children: .contain)
-                    .accessibilityIdentifier(accessibilityIdentifier)
+                PaywallGateScreenStack(accessibilityIdentifier: accessibilityIdentifier, content: content)
+                    .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         .background(theme.color.background)
+    }
+}
+
+private struct PaywallGateScreenStack<Content: View>: View {
+    @Environment(\.theme) private var theme
+
+    let accessibilityIdentifier: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(spacing: theme.spacing.md, content: content)
+            .padding(theme.spacing.xl)
+            // On the content, not the `ScrollView`, for the reason `HomeView` gives.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(accessibilityIdentifier)
     }
 }
 
