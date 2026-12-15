@@ -70,6 +70,7 @@ struct SettingsView: View {
         .background(theme.color.background)
         .tint(theme.color.accent)
         .navigationTitle("Settings")
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("SettingsView")
         .onAppear { viewModel.didAppear() }
         // Each return to the foreground re-reads, which is when a change made in the App

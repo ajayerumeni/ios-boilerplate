@@ -220,6 +220,9 @@ private struct PaywallUnavailableView: View {
         .padding(theme.spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(theme.color.background)
+        // Without `.contain` the identifier lands on every child, and Close stops answering
+        // to its own.
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("paywallUnavailable")
     }
 }
