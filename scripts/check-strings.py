@@ -90,10 +90,15 @@ SKIPPED_DIRS = {".git", ".claude", "node_modules", "ref", ".build", "DerivedData
 
 
 def tracked_catalogs() -> list[Path]:
-    """The catalogs git tracks, so worktrees, build output and vendored checkouts stay out."""
+    """The catalogs git knows or would add, so worktrees, build output and vendored checkouts
+    stay out. Untracked files count: right after a rename the catalog is not yet added."""
     try:
         listed = subprocess.run(
-            ["git", "ls-files", "-z", "*.xcstrings"], cwd=ROOT, capture_output=True, text=True, check=True
+            ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "*.xcstrings"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
         ).stdout
         return sorted(ROOT / name for name in listed.split("\0") if name and (ROOT / name).is_file())
     except (OSError, subprocess.CalledProcessError):
@@ -106,6 +111,9 @@ def tracked_catalogs() -> list[Path]:
 
 def main() -> int:
     catalogs = [Path(arg).resolve() for arg in sys.argv[1:]] or tracked_catalogs()
+    if not catalogs:
+        print("error: no string catalog found; nothing was checked.", file=sys.stderr)
+        return 1
     regions = project_regions()
     problems = [problem for catalog in catalogs for problem in check(catalog, regions)]
     for problem in problems:
