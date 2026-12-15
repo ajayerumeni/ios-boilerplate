@@ -20,18 +20,15 @@ final class {{Name}}ViewModel {
         self.crashReporter = crashReporter
     }
 
+    /// Leaves `state` alone until the read settles. The retry button lives in `.failed`, so
+    /// switching to `.loading` first would remove it, and `AsyncButton` cancels its action
+    /// when it disappears: every retry would cancel itself.
     func load() async {
-        let previous = state
-        state = .loading
         do {
             let value = try await {{name}}Repository.get{{Name}}()
             state = .loaded(title: value.title)
         } catch where error.isCancellation {
-            // The screen went away mid-load, which is not a failure. Put back what was there,
-            // unless something else has replaced the spinner meanwhile.
-            if state == .loading {
-                state = previous
-            }
+            // The screen went away mid-load, which is not a failure: keep what was showing.
         } catch {
             state = .failed(
                 PresentableError(error, reportedTo: crashReporter, context: "{{Name}}.load"),
@@ -50,8 +47,8 @@ extension {{Name}}ViewModel {
     }
 }
 
-/// Answers every read with cancellation, which `load()` treats as "keep what was showing",
-/// so the state a preview seeds survives the view's `.task`.
+/// Answers every read with cancellation, which `load()` ignores, so the state a preview
+/// seeds survives the view's `.task`.
 private nonisolated struct Preview{{Name}}Repository: {{Name}}Repository {
     func get{{Name}}() async throws -> {{Name}} {
         throw CancellationError()

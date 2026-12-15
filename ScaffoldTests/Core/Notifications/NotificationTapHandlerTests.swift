@@ -5,6 +5,7 @@
 
 import Foundation
 import Testing
+import UserNotifications
 @testable import Scaffold
 
 /// A tap opens whatever URL the reminder carried, through the app's own URL handling. The

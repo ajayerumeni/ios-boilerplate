@@ -115,33 +115,14 @@ final class OnboardingViewModel {
         move(to: currentIndex + 1)
     }
 
-    /// Records the answer to a choice or text step and moves on. Empty text on an optional
-    /// step counts as Skip; on a required one it is ignored.
+    /// Records the option chosen on a choice step and moves on. An id the step does not
+    /// offer, or an answer on any other kind of step, is ignored.
     func answer(_ value: String) {
         let step = currentStep
-        let answer: String
-        switch step.kind {
-        case let .singleChoice(options):
-            guard options.contains(where: { $0.id == value }) else { return }
-            answer = value
-        case .textEntry:
-            answer = Self.normalized(value, for: step.id)
-            guard !answer.isEmpty else {
-                skip()
-                return
-            }
-        case .info, .notificationPriming, .paywall:
+        guard case let .singleChoice(options) = step.kind, options.contains(where: { $0.id == value }) else {
             return
         }
-        record(answer, for: step)
-        move(to: currentIndex + 1)
-    }
-
-    /// Passes an optional text step. An answer given on an earlier visit is dropped locally;
-    /// what was already sent stays sent, because analytics and attributes only merge.
-    func skip() {
-        guard case let .textEntry(_, isOptional) = currentStep.kind, isOptional else { return }
-        progress.answers[currentStep.id.rawValue] = nil
+        record(value, for: step)
         move(to: currentIndex + 1)
     }
 
@@ -272,21 +253,10 @@ final class OnboardingViewModel {
         return progress
     }
 
-    /// Codes are typed in any case but belong to one creator, so `sam10` and `SAM10` must
-    /// not split that creator's conversions in two.
-    private static func normalized(_ text: String, for id: OnboardingStepID) -> String {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        return id == .creatorCode ? trimmed.uppercased() : trimmed
-    }
-
-    /// Source and creator code have their own attribute keys, which audiences and the
-    /// attribution docs name; every other answer is `onboarding_<step id>`.
+    /// Source has its own attribute key, which audiences and the attribution docs name;
+    /// every other answer is `onboarding_<step id>`.
     private static func attribute(for id: OnboardingStepID) -> UserAttribute {
-        switch id {
-        case .source: .selfReportedSource
-        case .creatorCode: .creatorCode
-        default: .onboardingAnswer(id.rawValue)
-        }
+        id == .source ? .selfReportedSource : .onboardingAnswer(id.rawValue)
     }
 }
 
@@ -308,8 +278,10 @@ nonisolated extension StorageKey where Value == OnboardingProgress {
 }
 
 extension OnboardingViewModel {
-    /// A view model on `step` of the standard flow, for `#Preview`. Nothing it records
-    /// leaves the preview.
+    /// A view model on `step` of the standard flow, for `#Preview`, with no answers. Analytics,
+    /// purchases and notifications are the no-ops, but progress is written to the preview's
+    /// `UserDefaults`, so the stored progress is replaced here: a flow an earlier preview
+    /// finished would ignore every tap.
     static func preview(at step: OnboardingStepID) -> OnboardingViewModel {
         let viewModel = OnboardingViewModel(
             store: UserDefaultsKeyValueStore(),
@@ -318,7 +290,9 @@ extension OnboardingViewModel {
             notifications: NoOpNotificationScheduler(),
             onFinish: {},
         )
-        viewModel.progress.currentIndex = viewModel.flow.steps.firstIndex { $0.id == step } ?? 0
+        var progress = OnboardingProgress(flowVersion: viewModel.flow.version)
+        progress.currentIndex = viewModel.flow.steps.firstIndex { $0.id == step } ?? 0
+        viewModel.progress = progress
         return viewModel
     }
 }

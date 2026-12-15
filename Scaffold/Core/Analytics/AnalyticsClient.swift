@@ -52,13 +52,15 @@ nonisolated struct AnalyticsEvent: Equatable, Sendable {
     /// There is no launch event: PostHog captures `Application Opened` itself.
     ///
     /// The paywall and transaction names follow the events Superwall emits, so a funnel
-    /// reads the same in both dashboards; `SuperwallEventMappingTests` pins the ones it can.
+    /// reads close to the same in both dashboards; `SuperwallEventMappingTests` pins the
+    /// mapping. Two are snake-cased where Superwall mixes cases: its `freeTrial_start` and
+    /// `paywallResponseLoad_fail` arrive here as `free_trial_start` and
+    /// `paywall_response_load_fail`.
     nonisolated enum Name: String, Sendable {
         case onboardingStepViewed = "onboarding_step_viewed"
         case onboardingStepAnswered = "onboarding_step_answered"
         case onboardingCompleted = "onboarding_completed"
         case notificationPermissionAnswered = "notification_permission_answered"
-        case shareSheetOpened = "share_sheet_opened"
         case reviewRequested = "review_requested"
         case paywallOpened = "paywall_open"
         case paywallClosed = "paywall_close"

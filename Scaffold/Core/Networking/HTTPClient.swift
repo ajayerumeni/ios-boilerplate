@@ -13,8 +13,8 @@ import Foundation
 /// the error page as `Data` and a decode failure ten lines later. That is the bug this
 /// type exists to prevent; everything else here is passing values through.
 ///
-/// Replace it the day you need auth refresh or multipart. Until then it is the whole
-/// networking layer.
+/// Auth goes through `headers`, which may await a token refresh. Replace the type the day you
+/// need multipart or upload progress; until then it is the whole networking layer.
 nonisolated struct HTTPClient: Sendable {
     /// Extra headers resolved per request, such as `Authorization` read from a token store.
     /// Async so it can wait on a keychain read or a refresh; a throw fails the request before

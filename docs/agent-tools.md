@@ -41,10 +41,11 @@ and clone, in order. Nothing here is needed to build, test or run the app.
    keychain or in an `.asc/config.json`; the repo's `.asc/` is gitignored. `asc
    install-skills` adds its release skills.
 
-## What each tool gives an agent
+## What the MCP servers can change
 
-- **Skills:** current guidance from Apple and others on SwiftUI, concurrency, testing,
-  App Review, profiling with `xctrace`, and simulator control.
+[`AGENTS.md`](../AGENTS.md) says which tool to use for what. These are the reaches worth
+knowing before you sign in:
+
 - **Superwall MCP:** reads and changes the Superwall account as the signed-in user: apps,
   products, entitlements and entitlement grants, campaigns, paywalls (publishing included),
   webhooks, users, analytics queries, raw API calls, and App Store Connect and Apple Search
@@ -55,10 +56,6 @@ and clone, in order. Nothing here is needed to build, test or run the app.
   rules match Superwall's `<resource>_<verb>` tool names by verb, so a write tool with a verb
   they do not list would run unasked: after signing in, compare `/mcp`'s tool list with
   them, and again when the CLI adds commands.
-- **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
-  checks the SDK integration with `superwall doctor`.
-- **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue
-  behind a Sentry link.
 - **PostHog MCP:** reads feature flags, events and insights, and changes flags. It is one
   `exec` tool, so a permission rule cannot tell a read from a write.
 - **Xcode MCP:** renders previews, lists the issues Xcode reports, and searches Apple's
@@ -66,27 +63,6 @@ and clone, in order. Nothing here is needed to build, test or run the app.
   and Claude's own edit tools, where the format-and-lint hook sees every change; turn the
   bridge's build, test and file-writing tools off under Xcode > Settings > Intelligence >
   Permissions.
-- **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
-- **asc:** manages TestFlight, metadata, signing and App Store submissions.
-
-## Make targets for agent work
-
-`make help` lists every target. These are the ones an agent reaches for between edits:
-
-- `make unit ONLY=ScaffoldTests/HomeViewModelTests` runs one suite (`<target>/<type name>`)
-  in seconds. `make quick` is still the check after each change.
-- `make feature NAME=Journal` writes `Features/Journal/` with a view, view model, view state,
-  model, repository protocol and implementation, and their tests, all following AGENTS.md.
-  `LAYERS=domain,data` limits it to those layers. It prints what it leaves to you: the
-  container registration, the `AnalyticsScreen` case and the route.
-- `make shots` screenshots first-run onboarding, Home and Settings at the default and the
-  largest accessibility text size into `.shots/`, for the agent to read. `APPEARANCE=dark`
-  takes them in dark mode. They are for review; nothing compares pixels.
-- `make strings` fails when the string catalog has an untranslated or stale key. `make lint`
-  runs it too.
-
-The project's `verify` skill (`.claude/skills/verify/`) runs these before a commit and checks
-the rules SwiftLint cannot see.
 
 ## Parallel work
 

@@ -63,6 +63,9 @@ struct SettingsView: View {
             SettingsAboutSection(version: viewModel.version)
         }
         .listStyle(.insetGrouped)
+        // Rows otherwise take the system's fonts, which a theme change would not reach.
+        // Headers and footers set the caption role themselves.
+        .font(theme.font.body)
         .scrollContentBackground(.hidden)
         .background(theme.color.background)
         .tint(theme.color.accent)
@@ -140,9 +143,11 @@ private struct SettingsSubscriptionSection: View {
                 .accessibilityIdentifier("settingsRedeemCodeButton")
         } header: {
             Text("Subscription")
+                .font(theme.font.caption)
         } footer: {
             if case let .unavailable(error) = state {
                 Text(error.message)
+                    .font(theme.font.caption)
             }
         }
         .listRowBackground(theme.color.surface)
@@ -189,8 +194,10 @@ private struct SettingsNotificationsSection: View {
             }
         } header: {
             Text("Notifications")
+                .font(theme.font.caption)
         } footer: {
             Text("Choose which reminders arrive, and how, in the Settings app.")
+                .font(theme.font.caption)
         }
         .listRowBackground(theme.color.surface)
     }
@@ -207,8 +214,10 @@ private struct SettingsPrivacySection: View {
                 .accessibilityIdentifier("settingsShareUsageToggle")
         } header: {
             Text("Privacy")
+                .font(theme.font.caption)
         } footer: {
             Text("Shows us which features get used, so we know what to improve. Purchases work either way.")
+                .font(theme.font.caption)
         }
         .listRowBackground(theme.color.surface)
     }
@@ -237,6 +246,7 @@ private struct SettingsSupportSection: View {
             }
         } header: {
             Text("Support")
+                .font(theme.font.caption)
         }
         .listRowBackground(theme.color.surface)
     }
@@ -265,6 +275,7 @@ private struct SettingsLegalSection: View {
             }
         } header: {
             Text("Legal")
+                .font(theme.font.caption)
         }
         .listRowBackground(theme.color.surface)
     }
@@ -281,6 +292,7 @@ private struct SettingsAboutSection: View {
                 .accessibilityIdentifier("settingsVersionLabel")
         } header: {
             Text("About")
+                .font(theme.font.caption)
         }
         .listRowBackground(theme.color.surface)
     }

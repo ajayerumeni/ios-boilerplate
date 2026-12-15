@@ -91,14 +91,11 @@ nonisolated enum ReminderRequest {
         return UNCalendarNotificationTrigger(dateMatching: components, repeats: repeats)
     }
 
-    /// Only the fields that must match: an hour and minute match every day, adding a day of
-    /// the month matches once a month.
+    /// Only the fields that must match: an hour and minute alone match every day.
     static func matching(_ schedule: LocalReminder.Schedule) -> (components: DateComponents, repeats: Bool) {
         switch schedule {
         case let .daily(hour, minute):
             (DateComponents(hour: hour, minute: minute), true)
-        case let .monthly(day, hour, minute):
-            (DateComponents(day: day, hour: hour, minute: minute), true)
         case let .once(components):
             (components, false)
         }

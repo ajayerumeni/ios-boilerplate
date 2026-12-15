@@ -27,12 +27,6 @@ nonisolated extension OnboardingFlow {
     ///
     /// - `source` is the self-reported attribution answer. It is sent to Superwall as
     ///   `self_reported_source`, for the installs Apple Ads attribution cannot see.
-    /// - `creatorCode` is sent as `creator_code`, for per-creator conversion. It is shown to
-    ///   everyone and is optional, rather than appearing only after a creator platform is
-    ///   picked as the source: people who came from a creator often answer "Friend or
-    ///   family" or "Other", a conditional step would lose exactly those codes, and a fixed
-    ///   step list keeps back, resume and progress plain index arithmetic. The cost is one
-    ///   Skip tap for everyone else.
     /// - `notifications` primes the permission before the system prompt, which iOS shows
     ///   once per install.
     /// - `paywall` presents the `onboarding_complete` campaign with the answers as params.
@@ -73,12 +67,6 @@ nonisolated extension OnboardingFlow {
                     OnboardingOption(id: "app_store_search", title: "App Store search", systemImage: "magnifyingglass"),
                     OnboardingOption(id: "other", title: "Other", systemImage: "ellipsis.circle"),
                 ]),
-            ),
-            OnboardingStep(
-                id: .creatorCode,
-                title: "Have a creator code?",
-                subtitle: "If a creator sent you here, enter their code so they get the credit.",
-                kind: .textEntry(placeholder: "Creator code", isOptional: true),
             ),
             OnboardingStep(
                 id: .notifications,

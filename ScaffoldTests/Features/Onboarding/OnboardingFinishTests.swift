@@ -17,7 +17,7 @@ struct OnboardingFinishTests {
 
     @Test func `turning notifications on asks, reports the grant and moves on`() async {
         let notifications = FakeNotificationScheduler(grant: true)
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4), notifications: notifications)
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3), notifications: notifications)
 
         await viewModel.enableNotifications()
 
@@ -28,7 +28,7 @@ struct OnboardingFinishTests {
 
     @Test func `a denied prompt is reported as not granted and still moves on`() async {
         let notifications = FakeNotificationScheduler(grant: false)
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4), notifications: notifications)
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3), notifications: notifications)
 
         await viewModel.enableNotifications()
 
@@ -39,7 +39,7 @@ struct OnboardingFinishTests {
 
     @Test func `not now never shows the system prompt`() {
         let notifications = FakeNotificationScheduler()
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4), notifications: notifications)
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3), notifications: notifications)
 
         viewModel.declineNotifications()
 
@@ -49,7 +49,7 @@ struct OnboardingFinishTests {
     }
 
     @Test func `the permission is not an answer`() async {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4))
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3))
 
         await viewModel.enableNotifications()
 
@@ -80,7 +80,7 @@ struct OnboardingFinishTests {
     ])
     func `every paywall outcome finishes the flow`(outcome: PaywallOutcome, reported: String) {
         harness.now = Date(timeIntervalSince1970: 1000)
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 5))
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4))
         viewModel.didAppear()
         harness.now = Date(timeIntervalSince1970: 1090)
 
@@ -99,7 +99,7 @@ struct OnboardingFinishTests {
     }
 
     @Test func `a second close does not finish twice`() {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 5))
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4))
 
         viewModel.paywallClosed(.declined)
         viewModel.paywallClosed(.purchased)
@@ -109,7 +109,7 @@ struct OnboardingFinishTests {
     }
 
     @Test func `nothing moves once finished`() {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 5))
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4))
         viewModel.paywallClosed(.declined)
 
         viewModel.advance()
@@ -129,9 +129,9 @@ struct OnboardingFinishTests {
     }
 
     @Test func `a flow without a paywall finishes after its last step`() {
-        let viewModel = harness.makeViewModel(flow: OnboardingHarness.requiredTextFlow)
+        let viewModel = harness.makeViewModel(flow: OnboardingHarness.noPaywallFlow)
 
-        viewModel.answer("SAM10")
+        viewModel.answer("habit")
 
         #expect(viewModel.isFinished)
         #expect(harness.finishCount == 1)
@@ -148,7 +148,7 @@ struct OnboardingFinishTests {
     }
 
     @Test func `stays complete when the flow version changes`() {
-        harness.makeViewModel(stored: harness.progress(at: 5)).paywallClosed(.declined)
+        harness.makeViewModel(stored: harness.progress(at: 4)).paywallClosed(.declined)
 
         let newFlow = OnboardingFlow(version: "test-2", steps: OnboardingHarness.flow.steps)
         _ = harness.makeViewModel(flow: newFlow)

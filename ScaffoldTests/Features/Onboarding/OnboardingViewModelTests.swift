@@ -42,7 +42,7 @@ struct OnboardingViewModelTests {
         viewModel.advance()
 
         #expect(viewModel.currentStep.id == .goal)
-        #expect(viewModel.progressFraction == 0.2)
+        #expect(viewModel.progressFraction == 0.25)
         #expect(viewModel.canGoBack)
         #expect(!viewModel.isMovingBack)
         #expect(harness.storedProgress?.currentIndex == 1)
@@ -74,7 +74,7 @@ struct OnboardingViewModelTests {
     }
 
     @Test func `the paywall step has no way back`() {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 5))
+        let viewModel = harness.makeViewModel(stored: harness.progress(at: 4))
 
         viewModel.back()
 
@@ -125,57 +125,13 @@ struct OnboardingViewModelTests {
         #expect(viewModel.paywallParams.isEmpty)
     }
 
-    @Test func `a creator code is trimmed, upper-cased and sent as the creator code`() {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3))
-
-        viewModel.answer("  sam10 \n")
-
-        #expect(viewModel.currentStep.id == .notifications)
-        #expect(viewModel.answer(for: .creatorCode) == "SAM10")
-        #expect(harness.analytics.registered == ["onboarding_creator_code": "SAM10"])
-        #expect(harness.purchases.attributes == [.creatorCode: .string("SAM10")])
-    }
-
-    @Test func `skipping an optional step records nothing and drops an earlier answer`() {
-        var stored = harness.progress(at: 3)
-        stored.answers = ["creator_code": "SAM10"]
-        let viewModel = harness.makeViewModel(stored: stored)
-
-        viewModel.skip()
-
-        #expect(viewModel.currentStep.id == .notifications)
-        #expect(viewModel.answer(for: .creatorCode) == nil)
-        #expect(!harness.analytics.eventNames.contains(.onboardingStepAnswered))
-        #expect(harness.purchases.attributes.isEmpty)
-    }
-
-    @Test func `blank text on an optional step counts as skip`() {
-        let viewModel = harness.makeViewModel(stored: harness.progress(at: 3))
-
-        viewModel.answer("   ")
-
-        #expect(viewModel.currentStep.id == .notifications)
-        #expect(harness.purchases.attributes.isEmpty)
-    }
-
-    @Test func `blank text on a required step is ignored, and it cannot be skipped`() {
-        let viewModel = harness.makeViewModel(flow: OnboardingHarness.requiredTextFlow)
-
-        viewModel.answer(" ")
-        viewModel.skip()
-
-        #expect(viewModel.currentStep.id == .creatorCode)
-        #expect(viewModel.answer(for: .creatorCode) == nil)
-    }
-
     @Test func `the paywall gets the answers as params`() {
         let viewModel = harness.makeViewModel(stored: harness.progress(at: 1))
 
         viewModel.answer("habit")
         viewModel.answer("friend_or_family")
-        viewModel.answer("sam10")
 
-        #expect(viewModel.paywallParams == ["goal": "habit", "source": "friend_or_family", "creator_code": "SAM10"])
+        #expect(viewModel.paywallParams == ["goal": "habit", "source": "friend_or_family"])
     }
 
     // MARK: - Resuming
@@ -188,7 +144,7 @@ struct OnboardingViewModelTests {
 
         let resumed = harness.makeViewModel()
 
-        #expect(resumed.currentStep.id == .creatorCode)
+        #expect(resumed.currentStep.id == .notifications)
         #expect(resumed.answer(for: .goal) == "habit")
         #expect(resumed.answer(for: .source) == "youtube")
     }

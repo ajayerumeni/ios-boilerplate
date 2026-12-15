@@ -3,8 +3,7 @@
 Every visual decision lives in one value, `Theme`, in
 [`Scaffold/Shared/UI/DesignSystem/Theme.swift`](../Scaffold/Shared/UI/DesignSystem/Theme.swift).
 Views read tokens off `\.theme`; nothing else in the app names a colour, a corner radius or
-a point value. This is the same contract as a CSS variable block — change the values in one
-place and every screen follows.
+a point value, and `theme_literal` in `.swiftlint.yml` rejects the common literals.
 
 ## Rebranding
 
@@ -58,8 +57,8 @@ dark mode it is not white. `onAccent` is a token rather than a hardcoded `.white
 same reason: an accent light enough to read against a dark background is too light to carry
 white text.
 
-`accentMuted` is a quiet, opaque wash of the accent: a selected row's fill, a pill, a
-progress track. `success` marks something done; never let it be the only signal, since a
+`accentMuted` is a quiet, opaque wash of the accent: a selected row's fill, a progress
+track. `success` marks something done; never let it be the only signal, since a
 red–green colour deficiency erases it against `danger`. Both are contrast-checked:
 `accent` on `accentMuted` and `success` on `surface` clear 4.5:1 in both appearances, and
 `ThemeTests` pins every text pair, so a retuned colour that drops below fails the tests.
@@ -97,9 +96,7 @@ is at least `minimumHitTarget` on each side.
 | `.haptic(_:trigger:)` | Plays one of five named haptics when a value changes |
 | `StatusMessage` | Icon, title, message, actions: every empty, error, locked or unavailable state |
 | `FlowStep` | One step of a multi-step flow: back, progress, title, hero, content, pinned actions |
-| `ChoiceList` / `ChoiceRow` | Single- or multi-select bordered rows |
-| `Pill` | A small capsule label: "Recommended", "Free trial" |
-| `.requestReview(when:onRequested:)` | Asks StoreKit for a rating when a binding turns true |
+| `ChoiceList` / `ChoiceRow` | Bordered rows the user picks one of |
 
 All three button styles carry press feedback that respects Reduce Motion, and dim when
 disabled.
@@ -129,8 +126,8 @@ elements. Wrap several actions in a `VStack(spacing: theme.spacing.sm)`. Not the
 ### FlowStep
 
 ```swift
-FlowStep(progress: 0.4, title: "How often?", subtitle: "We'll tailor your plan.", onBack: back) {
-    ChoiceList(options, selection: $answer) { ChoiceRow($0.title, systemImage: $0.symbol) }
+FlowStep(progress: 0.4, title: Text("How often?"), subtitle: Text("We'll tailor your plan."), onBack: back) {
+    ChoiceList(options, selection: $answer) { ChoiceRow(Text($0.title), systemImage: $0.symbol) }
 } actions: {
     Button("Continue", action: next).buttonStyle(.primary).disabled(answer == nil)
 }
@@ -143,32 +140,26 @@ component. The actions are pinned to the bottom so the button that moves the flo
 reach at every text size: in a `safeAreaBar` on iOS 26 and later, which gives the scrolling
 content the system edge effect, and in a `safeAreaInset` on the background colour before
 that. `progress` is 0...1, or `nil` for no bar; `onBack` is `nil` for no back button
-(identifier `flowBackButton`). Keep the primary disabled until the step has an answer.
+(identifier `flowBackButton`). `title` and `subtitle` are `Text`, as in `StatusMessage`. Keep
+the primary disabled until the step has an answer.
 
 ### ChoiceList and ChoiceRow
 
 ```swift
-// Binding<Goal?>: one answer.
-ChoiceList(goals, selection: $goal) { goal in
-    ChoiceRow(goal.title, subtitle: goal.detail, systemImage: goal.symbol, badge: goal.isPopular ? "Popular" : nil)
+ChoiceList(goals, selection: $goal) { goal in   // Binding<Goal?>
+    ChoiceRow(Text(goal.title), systemImage: goal.symbol)
 }
-
-// Binding<Set<Topic>>: several.
-ChoiceList(topics, selection: $topics) { ChoiceRow($0.title) }
 ```
 
-Use them wherever the user picks from a short, known set. The list owns the border, the
-selected fill (`accentMuted` with an `accent` border), a radio or checkbox glyph so the state
+Use them wherever the user picks one answer from a short, known set. The list owns the
+border, the selected fill (`accentMuted` with an `accent` border), a radio glyph so the state
 does not rest on colour, the `.isSelected` trait and the `.selection` haptic, which plays when
-the selected set changes and not on a tap that changes nothing. Single choice never clears
-by tapping. Options must be unique. Each row's button answers to `choiceRow.<id>` when the
+the selection changes and not on a tap that changes nothing. A selection never clears by
+tapping. Options must be unique. Each row's button answers to `choiceRow.<id>` when the
 option is `Identifiable`, and to `choiceRow.0`, `choiceRow.1`… in order otherwise; put UI
 test identifiers there rather than inside the row content.
-`ChoiceRow` is the usual row content; any other view works as a row.
-
-### Pill
-
-`Pill("Recommended")`: `caption` in `accent` on `accentMuted`. Information, not a control.
+`ChoiceRow` (an optional symbol and a `Text` title) is the usual row content; any other view
+works as a row.
 
 ### Liquid Glass
 
@@ -181,17 +172,6 @@ Glass is the functional layer for controls and navigation and does not belong in
 content layer, so cards, choice rows and the primary button stay solid theme fills. A custom
 `glassEffect` goes only on a control floating over content, behind
 `if #available(iOS 26, *)` with a surface-fill fallback for iOS 18.
-
-### `.requestReview(when:onRequested:)`
-
-```swift
-.requestReview(when: $viewModel.isReviewDue) { viewModel.reviewRequested() }
-```
-
-The view model decides when, with `ReviewPrompter`; the modifier asks StoreKit when the
-binding turns true, sets it back, and calls `onRequested`, where the ask is recorded whether
-or not a prompt appeared. Set the binding at a value moment, never from a button tap: StoreKit
-may show nothing, and a button that sometimes does nothing reads as broken.
 
 ## Haptics
 
@@ -216,9 +196,6 @@ on hardware without a Taptic Engine.
 
 ## Rules
 
-**Never hardcode a value a token covers.** `.padding(16)` and `.padding(theme.spacing.md)`
-render identically today; only one of them follows when the theme changes.
-
 **Add a token when a second view needs the same decision.** A token used once is a
 hardcoded value with extra steps.
 
@@ -242,26 +219,3 @@ reads the theme invalidates on every pass. Bind a stored `static let` instead.
 The same applies to the environment default: `@Entry var theme: Theme = .standard` re-runs
 that expression on each fallback read, which is cheap and stable only because `.standard`
 is a stored constant.
-
-## Where the pieces live
-
-```text
-Scaffold/Shared/UI/
-├── DesignSystem/
-│   ├── Theme.swift            the tokens, the default theme, the environment key
-│   ├── ButtonStyles.swift     .primary / .secondary / .tertiary and their press feedback
-│   ├── Card.swift             .card()
-│   └── Haptics.swift          Haptic and .haptic(_:trigger:)
-└── Components/
-    ├── AsyncButton.swift
-    ├── ChoiceList.swift
-    ├── ChoiceRow.swift
-    ├── FlowStep.swift
-    ├── Pill.swift
-    ├── ReviewRequest.swift    .requestReview(when:onRequested:)
-    └── StatusMessage.swift
-```
-
-`Features/Home/Presentation/HomeView.swift` is the reference for using them: a thin parent
-that composes sections, each section its own `View` with narrow inputs, every value read off
-the theme.

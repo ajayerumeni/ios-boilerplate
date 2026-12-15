@@ -1,4 +1,9 @@
-# Push notifications
+# Remote push
+
+Local reminders ship. `NotificationScheduling` asks permission and schedules and cancels
+reminders, and `NotificationTapHandler`, which `ScaffoldAppDelegate` sets as the notification
+center's delegate, shows notifications in the foreground and opens a tapped notification's
+link through `DeepLink`. This recipe adds pushes sent from your backend.
 
 Start with APNs directly. A push provider (OneSignal, Firebase) is worth adding when
 you need segmentation or a campaign UI, not before.
@@ -9,17 +14,11 @@ Signing & Capabilities → Push Notifications. Xcode adds `aps-environment` to
 `MyApp.entitlements`. Also add Background Modes → Remote notifications if you send
 silent pushes.
 
-## 2. Ask at the right moment
+## 2. Permission
 
-Never on first launch. Ask after the user has done the thing the notification is about:
-
-```swift
-let center = UNUserNotificationCenter.current()
-let granted = try await center.requestAuthorization(options: [.alert, .badge, .sound])
-```
-
-Track the answer: add `notificationPermissionAnswered` to `AnalyticsEvent.Name` with a
-`granted` property. The grant rate is the health metric for this flow.
+Use the existing ask, `NotificationScheduling.requestAuthorization()`, from a screen the user
+tapped through, never at launch. Onboarding's notification step already calls it and tracks
+`notificationPermissionAnswered`; its grant covers remote alerts too.
 
 ## 3. Register and hand the token to your backend
 
@@ -36,12 +35,16 @@ func application(_ application: UIApplication,
 Call `UIApplication.shared.registerForRemoteNotifications()` after authorization is
 granted.
 
-## 4. Handle taps
+## 4. Taps
 
-Set `UNUserNotificationCenter.current().delegate` in `didFinishLaunching` and implement
-`userNotificationCenter(_:didReceive:withCompletionHandler:)`. Treat the payload as
-untrusted input: parse it into a typed route, and reuse the deep-link handling from
-[deep-links.md](deep-links.md).
+Do not set the notification center's delegate again: replacing `NotificationTapHandler`
+breaks reminder taps and foreground presentation. Put the link in the payload as a URL
+string under the `deepLink` key (`ReminderRequest.deepLinkKey`); the handler parses it with
+`DeepLink` like any other URL, and a push without one just opens the app.
+
+```json
+{ "aps": { "alert": { "title": "…", "body": "…" } }, "deepLink": "myapp://settings" }
+```
 
 ## 5. Sending
 

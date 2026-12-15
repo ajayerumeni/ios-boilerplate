@@ -77,7 +77,7 @@ final class SettingsUITests: XCTestCase {
     }
 
     /// The reset store puts a fresh install through onboarding first. This takes the quickest
-    /// way through any step order: the first option, Skip, Not now, and closing the paywall,
+    /// way through any step order: the first option, Not now, and closing the paywall,
     /// using the identifiers `OnboardingUITests` relies on.
     private func finishOnboardingIfShown() {
         let home = app.otherElements["HomeView"]
@@ -105,17 +105,14 @@ final class SettingsUITests: XCTestCase {
     private func advance(from anyStep: XCUIElement) {
         let step = app.descendants(matching: .any)[anyStep.identifier]
         let notNow = step.buttons["notNowButton"]
-        let skip = step.buttons["onboardingSkipButton"]
         let continueButton = step.buttons["onboardingContinueButton"]
 
         if notNow.exists {
             notNow.tap()
-        } else if skip.exists {
-            skip.tap()
         } else if continueButton.exists {
             if !continueButton.isEnabled {
                 step.descendants(matching: .any)
-                    .matching(NSPredicate(format: "identifier BEGINSWITH %@", "onboardingOption."))
+                    .matching(NSPredicate(format: "identifier BEGINSWITH %@", "choiceRow."))
                     .firstMatch
                     .tap()
             }

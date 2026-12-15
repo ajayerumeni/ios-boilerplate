@@ -24,7 +24,7 @@ entitled, the SDK is never configured, and no request leaves the device.
    active entitlement by default.
 3. **Campaigns.** Create a campaign for each placement the app uses (see
    [Placements](#placements)) and attach a paywall. Without a campaign for a placement, the
-   paywall reports that no plans are available.
+   gate reports that no plans are available and the `.paywall` modifier closes at once.
 4. **Apple connection.** Under Settings → Revenue Tracking, give Superwall an App Store
    Connect API key, an In-App Purchase key and App Store Server Notifications; "Set up with
    Apple" does all three. The notifications are how refunds, renewals and billing retries
@@ -98,10 +98,12 @@ upgrade row in Settings. These use the modifier, which keeps SuperwallKit inside
 ```
 
 The paywall covers the screen, and `onResult` runs once, after it has closed, with
-`.purchased`, `.restored`, `.declined` or `.unavailable` (no key in this build, no campaign
-match, or a load failure, each of which shows a message with a Close button). The outcome
-says what happened in the paywall, not what the user now has: anything that unlocks content
-still reads `PurchaseClient.entitlement()`. A skipped or failed paywall is logged here, not
+`.purchased`, `.restored`, `.declined` or `.unavailable`. A paywall the campaign skips (a
+holdout, no audience match, no campaign for the placement) closes without showing anything
+and answers `.unavailable`, so the flow moves on. A load failure, or a build with no key,
+shows a message with a Close button and answers `.unavailable` when closed. The outcome says
+what happened in the paywall, not what the user now has: anything that unlocks content still
+reads `PurchaseClient.entitlement()`. A skipped or failed paywall is logged here, not
 reported to the crash reporter, because this modifier has no view model.
 
 ## Placements
@@ -140,7 +142,8 @@ passes it to `AnalyticsClient.start(installID:)` and `PurchaseClient.start(insta
   install, so an install that already had an anonymous id keeps it.
 - Superwall identifies with it, after `configure`. A UUID-shaped user id also becomes the
   StoreKit `appAccountToken`, so every App Store transaction carries it.
-- Superwall gets PostHog's distinct id as the `posthogUserId` integration attribute.
+- Superwall gets PostHog's distinct id as the `posthogUserId` integration attribute, only
+  while the user shares usage data.
 
 The id is kept in `KeyValueStore`, not the keychain: deleting the app ends the install. Pass
 the same id to any other tool that has to join to these two.
@@ -176,8 +179,9 @@ Two routes carry purchase events into PostHog, and they are kept apart by name:
 
 The in-app "Share usage data" switch calls `PurchaseClient.setAnalyticsEnabled(_:)`. Off sets
 Superwall's `eventTrackingBehavior` to `.superwallOnly`, which stops attribute updates and
-placement tracking but keeps the paywall and transaction events purchasing needs. `.none`
-would also stop Apple Ads attribution, so it is not used. The switch does not reach the
+placement tracking but keeps the paywall and transaction events purchasing needs, and clears
+the `posthogUserId` link, so server-side events no longer join the user's PostHog person.
+`.none` would also stop Apple Ads attribution, so it is not used. The switch does not reach the
 server-side integration, which runs on Superwall's servers; turn that off on the dashboard if
 your privacy policy requires it.
 
@@ -189,13 +193,10 @@ audiences and for paywall copy. The keys are the closed `UserAttribute` enum:
 | Case | Key |
 |---|---|
 | `selfReportedSource` | `self_reported_source` |
-| `creatorCode` | `creator_code` |
-| `ageBracket` | `age_bracket` |
 | `onboardingAnswer(stepID)` | `onboarding_<stepID>` |
 
 Values are `AttributeValue`: a string, an int, a bool or a date (sent as ISO 8601 in UTC).
-Attributes set before `start(installID:)` are held and sent when it runs. Send an age
-bracket, never a birthdate.
+Attributes set before `start(installID:)` are held and sent when it runs.
 
 ## Attribution
 
@@ -207,8 +208,8 @@ does no tracking as App Tracking Transparency defines it, so there is no ATT pro
 the attribution data on the App Privacy label. "Advanced" adds campaign names and ad spend,
 and needs an Apple Campaign Management API user.
 
-For installs Apple Ads did not bring, onboarding asks, and sends the answer as
-`self_reported_source` and any `creator_code`.
+For installs Apple Ads did not bring, onboarding asks where the user heard about the app
+and sends the answer as `self_reported_source`.
 
 ## Trial reminders
 

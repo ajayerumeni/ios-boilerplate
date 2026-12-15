@@ -12,7 +12,7 @@ import Observation
 /// install) is held and opened once the router is ready, instead of interrupting the flow.
 @Observable
 final class AppRouter {
-    enum Route: Hashable {
+    nonisolated enum Route: Hashable {
         case settings
     }
 

@@ -159,12 +159,14 @@ private struct PaywallCover: View {
                         close(.declined)
                     }
                 },
+                // A skip is the campaign's decision (a holdout, no audience match), not a
+                // failure: the step moves on without showing anything. The gate's sheet keeps
+                // its message, because a lock has to explain itself.
                 onSkippedView: { reason in
-                    PaywallUnavailableView(
-                        message: "No plans are available right now.",
-                        close: { close(.unavailable) },
-                    )
-                    .onAppear { logSkipped(reason: reason.description) }
+                    Color.clear.onAppear {
+                        logSkipped(reason: reason.description)
+                        close(.unavailable)
+                    }
                 },
                 onErrorView: { error in
                     PaywallUnavailableView(

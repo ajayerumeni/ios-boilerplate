@@ -14,7 +14,7 @@ The deployment target is iOS 18. Standard controls take on Liquid Glass on iOS 2
 
 ## Verify
 
-Run `make quick` (format check, lint, unit tests) after each change and `make check` (the gate CI runs) before you call the work done. Paste the real output; "tests pass" without a run is a claim, not a result.
+Run `make quick` (format check, lint, string catalogs, unit tests) after each change and `make check` (the gate CI runs) before you call the work done. While iterating, `make unit ONLY=ScaffoldTests/HomeViewModelTests` runs one suite (`<target>/<type name>`). After a change under `Presentation/` or `Shared/UI/`, `make shots` screenshots onboarding, Home and Settings at the default and largest text size into `.shots/`; read them. The `verify` skill runs these and checks the rules lint cannot see; it does not replace `make check`. Paste the real output; "tests pass" without a run is a claim, not a result.
 
 When a check fails, change the code. The lint rules, hooks and invariant tests encode decisions, and loosening one to get green hides the defect it exists to catch.
 
@@ -26,7 +26,8 @@ Dependencies point inward: `Presentation` calls `Domain`, `Data` implements `Dom
 
 | Adding | Path |
 |---|---|
-| A screen or product area | `Scaffold/Features/<Feature>/{Presentation,Domain,Data}/` — only the layers it uses |
+| A screen or product area | `make feature NAME=<Feature> [LAYERS=presentation,domain,data]` writes `Scaffold/Features/<Feature>/` with only those layers, and their tests; it prints the wiring left to do |
+| A route or deep link | A `DeepLink` case and an `AppRouter.Route` case in `Scaffold/App/Navigation/`, and its `navigationDestination` in `App/RootView.swift` |
 | A non-UI service or vendor client | `Scaffold/Core/<Capability>/` — protocol, no-op, vendor implementation |
 | Wiring | `Scaffold/Core/DI/` |
 | A view, style or token used by two or more features | `Scaffold/Shared/UI/` |
@@ -44,12 +45,12 @@ Source folders are synchronized with the project, so a new file needs no project
 
 Two rules from `swiftui-specialist` that generated code reliably gets wrong:
 
-- Each distinct section of a screen is its own `View` struct taking only the fields it reads. A `private var header: some View` computed property shares the parent's invalidation boundary and buys nothing.
+- Each distinct section of a screen is its own `View` struct taking only the fields it reads. A `private var header: some View` computed property shares the parent's invalidation boundary and buys nothing; lint (`section_computed_view`) rejects it.
 - Types stored on an `@Observable` model conform to `Equatable`, so the generated setter skips redundant invalidations.
 
 ## Design system
 
-Views read every colour, spacing, radius and font off `@Environment(\.theme)`. A literal such as `.padding(16)` or `.font(.headline)` renders the same today and stops following when the theme changes, so it is a defect here. Reach for `.buttonStyle(.primary)`, `.secondary`, `.card()` and `AsyncButton` before writing a new control, and add a token only once a second view needs the same decision. Tokens: [`docs/design-system.md`](docs/design-system.md).
+Views read every colour, spacing, radius and font off `@Environment(\.theme)`. A literal such as `.padding(16)` or `.font(.headline)` renders the same today and stops following when the theme changes, so it is a defect here, and lint (`theme_literal`) rejects the common ones. Reach for the shipped pieces before writing a new control: `.buttonStyle(.primary)`, `.secondary` and `.tertiary`, `.card()`, `AsyncButton`, `StatusMessage` for every empty, error or locked state, `FlowStep` for each step of a multi-step flow, and `ChoiceList` with `ChoiceRow` for picking from a short set. Add a token only once a second view needs the same decision. Tokens and components: [`docs/design-system.md`](docs/design-system.md).
 
 Haptics come from `Haptic` through `.haptic(_:trigger:)`. A haptic marks a state change or a decision, not a tap on a link or a scroll; the primary button already plays one.
 
@@ -69,7 +70,7 @@ Analytics events, screens, feature flags and paywall placements are closed enums
 
 SwiftLint enforces the vendor-import confinement (SuperwallKit, Sentry, PostHog, FactoryKit), Foundation-only `Domain/`, vendor-key reads only in `AppEnvironment` and `AppConfig`, and no `rawValue:` construction of the closed enums. Tripping one of these is the rule working.
 
-Widgets, push, HealthKit, deep links and age assurance have recipes in [`docs/recipes/`](docs/recipes/README.md); follow the recipe rather than inventing a layout.
+Deep links (`App/Navigation/`) and local notifications (`Core/Notifications/`) ship: a notification tap routes its `deepLink` userInfo URL through `DeepLink` and `AppRouter`. Widgets, remote push, HealthKit and age assurance have recipes in [`docs/recipes/`](docs/recipes/README.md); follow the recipe rather than inventing a layout.
 
 ## Operating the services
 

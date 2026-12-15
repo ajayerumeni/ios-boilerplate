@@ -35,11 +35,11 @@ Addresses in the project.
 }
 ```
 
-The reporting initializer logs and captures the error, with the context as a `context` tag
-you can search on. It drops `CancellationError` and cancelled `URLError`s, because a user
-leaving a screen mid-request is not a defect. An error that is caught but not shown goes
-through `crashReporter.report(_:context:)` directly. View models take `crashReporter` by
-initializer; the default is the no-op, so tests stay silent.
+The reporting initializer goes through `crashReporter.report(_:context:)`, which logs and
+captures the error with the context as a `context` tag you can search on. It drops
+`CancellationError` and cancelled `URLError`s, because a user leaving a screen mid-request is
+not a defect, and logs but does not capture offline `URLError`s (no connection, host not
+found), which nobody can fix. An error that is caught but not shown calls `report` directly.
 
 ### Symbols
 
@@ -96,10 +96,12 @@ together, with the same opaque ID, when a user signs in.
 
 ### Consent
 
-`AnalyticsClient.setCollectionEnabled(false)` opts the device out and persists it. Wire
-it to a "Share usage data" switch in Settings. Crash reporting is not covered by it;
-crash data is diagnostic, not behavioural, and is declared as such in the privacy
-manifest.
+The "Share usage data" switch in Settings calls `AnalyticsClient.setCollectionEnabled(_:)`,
+which opts the device out of PostHog and persists it, and
+`PurchaseClient.setAnalyticsEnabled(_:)`, which limits Superwall's tracking and stops linking
+the PostHog id to Superwall (see [`purchases.md`](purchases.md#two-event-pipelines)). The app
+delegate applies the stored choice at launch. Crash reporting is not covered by it; crash
+data is diagnostic, not behavioural, and is declared as such in the privacy manifest.
 
 ## Privacy manifest and nutrition labels
 

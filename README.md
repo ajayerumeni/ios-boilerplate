@@ -48,24 +48,26 @@ same target. It passes on a clean checkout with no vendor accounts. Coding agent
 | **Fail-closed paywall** | A Superwall gate that never unlocks on an error or an unresolved status. Pinned by tests. |
 | **Env-gated SDKs** | No key, no vendor. Every integration resolves to a no-op until configured, and tests run with integrations disabled. |
 | **Observability** | Sentry for crashes, hangs, performance and error-only replay; PostHog for analytics and flags. dSYMs uploaded from CI. A rendered error is always reported. |
-| **Design system** | Semantic tokens for colour, spacing, radius and type. Press feedback that respects Reduce Motion. A five-word haptic vocabulary. |
+| **Design system** | Semantic tokens for colour, spacing, radius, type and motion. Buttons, cards, flow steps, choice lists and empty states built on them. A five-word haptic vocabulary. |
+| **App shell** | Onboarding, Settings (restore, legal links, support, rating, a usage-data switch), deep links through one router, local reminders. |
 | **Store readiness** | Privacy manifest, export-compliance declaration, Xcode Enhanced Security, device-only Keychain, an accessibility audit in the UI tests. |
-| **Guardrails** | SwiftLint rules that confine each vendor SDK to one file and keep `Domain/` Foundation-only. |
+| **Guardrails** | SwiftLint rules that confine each vendor SDK to one file, keep `Domain/` Foundation-only and reject hardcoded colours, spacing and fonts. |
 | **Agent-ready** | [`AGENTS.md`](AGENTS.md), pinned skills including Apple's SwiftUI guidance from Xcode, and MCP servers for Superwall, Sentry, PostHog and Xcode. |
 
 ## Development
 
 ```bash
-make quick       # format check, lint, unit tests
-make check       # the gate
-make format      # rewrite sources
-make help        # every target
+make quick                 # format check, lint, unit tests
+make check                 # the gate
+make feature NAME=Journal  # a feature folder and its tests
+make format                # rewrite sources
+make help                  # every target
 ```
 
-Hooks: pre-commit formats and lints staged Swift, commit-msg enforces Conventional
-Commits, pre-push blocks `main`, refuses a push at a remote whose name doesn't contain
-`APP_NAME` (once the rename script is gone), and runs tests. `SKIP_BRANCH_PROTECTION=1` and
-`SKIP_REPO_GUARD=1` override the two guards.
+Hooks: pre-commit formats and lints staged Swift and checks staged string catalogs,
+commit-msg enforces Conventional Commits, pre-push blocks `main`, refuses a push at a remote
+whose name doesn't contain `APP_NAME` (once the rename script is gone), and runs the unit
+tests. `SKIP_BRANCH_PROTECTION=1` and `SKIP_REPO_GUARD=1` override the two guards.
 
 > [!IMPORTANT]
 > Client-side hooks are a convenience. The control that holds is a server-side ruleset:
@@ -92,33 +94,15 @@ xcconfig traps worth knowing: [`docs/configuration.md`](docs/configuration.md).
 
 ## Architecture
 
-Feature-first, Clean Architecture layers inside each feature. Rules and rationale:
-[`docs/architecture.md`](docs/architecture.md).
-
-```
-Scaffold/
-├── App/          entry point, app delegate, root view
-├── Core/         DI and the composition root, configuration, networking, analytics, crash reporting, flags, purchases, storage, diagnostics
-├── Features/     product areas: Presentation / Domain / Data as each earns it
-└── Shared/       design system, reusable UI, errors
-```
+Feature-first, Clean Architecture layers inside each feature. The tree, and when a layer
+earns its place: [`docs/architecture.md`](docs/architecture.md).
 
 ## Design system
 
 Every visual decision is a token in
-[`Theme.swift`](Scaffold/Shared/UI/DesignSystem/Theme.swift). Views read tokens off
-`\.theme` and nothing else names a colour or a point value.
-
-| Group | Tokens |
-|---|---|
-| `color` | `accent` `onAccent` `background` `surface` `border` `textPrimary` `textSecondary` `danger`, each an adaptive pair |
-| `spacing` | `xs` 4 · `sm` 8 · `md` 16 · `lg` 24 · `xl` 32 |
-| `radius` | `sm` 8 · `md` 12 · `lg` 20 |
-| `font` | `screenTitle` `sectionTitle` `body` `label` `caption`, all from system text styles |
-| `Haptic` | `.tap` `.selection` `.success` `.warning` `.error` via `.haptic(_:trigger:)` |
-
-Ships with `.buttonStyle(.primary)`, `.buttonStyle(.secondary)`, `.card()` and
-`AsyncButton`. Rules: [`docs/design-system.md`](docs/design-system.md).
+[`Theme.swift`](Scaffold/Shared/UI/DesignSystem/Theme.swift), read off `\.theme`; rebranding
+is one new `Theme` value. Tokens, components and rules:
+[`docs/design-system.md`](docs/design-system.md).
 
 ## Integrations
 
@@ -129,16 +113,17 @@ Ships with `.buttonStyle(.primary)`, `.buttonStyle(.secondary)`, `.card()` and
 | `FeatureFlagClient` | PostHog | Every flag answers with its code default |
 | `CrashReporter` | Sentry | Nothing reported |
 | `KeyValueStore` | UserDefaults / Keychain | Always active |
+| `NotificationScheduling` | `UNUserNotificationCenter` | Always active; no key needed |
 | `HTTPClient` | `URLSession` | Sample data, no request |
 
 SDKs start in `didFinishLaunchingWithOptions`, never in an initializer, so the composition
 root is side-effect free. The vendor decisions, the App Store privacy answers and the dSYM
 upload: [`docs/observability.md`](docs/observability.md).
 
-`PaywallGate` reads entitlement fail-closed. A failed read shows a retry, never the gated
-content, and Superwall's `.unknown` status counts as a failed read until it resolves.
-Paywalls are remote: the app names a `PaywallPlacement`, a campaign on the dashboard decides
-what appears there. Setup: [`docs/purchases.md`](docs/purchases.md).
+Paywalls are remote: the app names a `PaywallPlacement`, and a campaign on the dashboard
+decides what appears there. `PaywallGate` reads entitlement fail-closed: a failed or
+unresolved read shows a retry, never the gated content. Setup:
+[`docs/purchases.md`](docs/purchases.md).
 
 ## Testing
 
@@ -146,19 +131,15 @@ what appears there. Setup: [`docs/purchases.md`](docs/purchases.md).
 make test
 ```
 
-Swift Testing for units in `ScaffoldTests/`, mirroring the source tree
-(`ScaffoldTests/Core/<Capability>/`, `ScaffoldTests/Features/<Feature>/`, shared fakes in
-`ScaffoldTests/Support/`). XCUITest for flows in `ScaffoldUITests/Flows/`, including Xcode's
-accessibility audit on the home screen. The test plan sets `DISABLE_INTEGRATIONS=1`, so a
-clone with keys still runs its tests without contacting a vendor or its backend. Pinned: a
-failed entitlement read does not grant access, and an unconfigured build holds only no-op
-clients.
+Swift Testing units in `ScaffoldTests/` and XCUITest flows, with Xcode's accessibility
+audit, in `ScaffoldUITests/`. The test plan sets `DISABLE_INTEGRATIONS=1`, so a clone with
+keys still tests without contacting a vendor or its backend.
 
 ## CI/CD
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `ci.yml` | PRs and pushes to `main` | `make check` |
+| `ci.yml` | PRs and pushes to `main` | `make check`, then renames a scratch copy, generates a feature in it and builds the result |
 | `build.yml` | push to `release/**` | `make check`, then archive, upload to TestFlight, upload dSYMs to Sentry |
 
 <details>
@@ -200,7 +181,8 @@ with `asc status --app APP_ID`.
 
 - Link the privacy policy inside the app as well as in App Store Connect
   ([5.1.1(i)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)).
-  No screen here links to one; add it.
+  Set `PRIVACY_POLICY_URL` and `TERMS_OF_USE_URL` in `Config/Shared.xcconfig`; Settings
+  links them.
 - Every paywall links the Terms of Use and the Privacy Policy
   ([3.1.2(c)](https://developer.apple.com/app-store/review/guidelines/#subscriptions)); see
   [`docs/purchases.md`](docs/purchases.md).
@@ -223,8 +205,10 @@ with `asc status --app APP_ID`.
 
 ## Capabilities
 
-Widgets, push notifications, HealthKit, deep links and age assurance are not shipped. Each
-has a recipe that plugs into a seam already here: [`docs/recipes/`](docs/recipes/README.md).
+Deep links (the `APP_URL_SCHEME` custom scheme, and universal links once an associated
+domain is added) and local reminders ship. Widgets, remote push, HealthKit and age assurance
+do not; each has a recipe that plugs into a seam already here:
+[`docs/recipes/`](docs/recipes/README.md).
 
 ## Contributing
 

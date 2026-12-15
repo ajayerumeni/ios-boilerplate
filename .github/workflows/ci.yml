@@ -94,6 +94,7 @@ jobs:
           cd "$SCRATCH"
           ./scripts/rename-project.py TemplateCheck --yes
           ./scripts/new-feature.py SampleFeature
+          ./scripts/new-feature.py SampleScreen --layers presentation
           "$swiftformat" . --lint
           "$swiftlint" lint --strict
           xcodebuild build-for-testing \
@@ -101,6 +102,9 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -clonedSourcePackagesDirPath "$PACKAGES_DIR" \
             -derivedDataPath "$DERIVED_DATA" | "$xcbeautify"
+          # Compiling is not enough: a generated test that fails would ship in every feature.
+          # Same derived data, so this reuses the build above.
+          make unit XCODEBUILD="xcodebuild -clonedSourcePackagesDirPath $PACKAGES_DIR -derivedDataPath $DERIVED_DATA"
 
       - name: Upload test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

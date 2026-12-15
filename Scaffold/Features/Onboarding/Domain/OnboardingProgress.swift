@@ -11,7 +11,7 @@ nonisolated struct OnboardingProgress: Codable, Equatable, Sendable {
     /// The `OnboardingFlow.version` that `currentIndex` counts steps of.
     var flowVersion: String
     var currentIndex: Int
-    /// Keyed by `OnboardingStepID.rawValue`: an option's `id`, or the text entered.
+    /// The chosen option's `id`, keyed by `OnboardingStepID.rawValue`.
     var answers: [String: String]
     /// When the first step was first shown, kept across kills, so `duration_s` measures the
     /// whole first run.

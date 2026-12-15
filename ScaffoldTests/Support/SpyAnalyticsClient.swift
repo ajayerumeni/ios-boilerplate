@@ -7,10 +7,8 @@ import Foundation
 @testable import Scaffold
 
 /// Records every call, so a test asserts what a flow reports rather than how.
-///
-/// `@unchecked Sendable` without a lock: each test drives it from one actor at a time, and
-/// leaving it nonisolated lets a suite on any actor read it synchronously.
-final class SpyAnalyticsClient: AnalyticsClient, @unchecked Sendable {
+@MainActor
+final class SpyAnalyticsClient: AnalyticsClient {
     private(set) var startedWith: UUID?
     private(set) var events: [AnalyticsEvent] = []
     private(set) var screens: [AnalyticsScreen] = []

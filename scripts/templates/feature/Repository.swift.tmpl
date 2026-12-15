@@ -5,8 +5,6 @@
 
 import Foundation
 
-/// The seam between the screen and wherever `{{Name}}` comes from: the view model depends on
-/// this, tests hand it a fake, and changing the source touches only `Data/`.
 nonisolated protocol {{Name}}Repository: Sendable {
     func get{{Name}}() async throws -> {{Name}}
 }

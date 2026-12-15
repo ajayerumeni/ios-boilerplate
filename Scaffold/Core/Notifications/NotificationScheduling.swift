@@ -16,8 +16,7 @@ nonisolated enum NotificationAuthorization: Equatable, Sendable {
     case provisional
 }
 
-/// A local notification the app schedules for itself: a daily nudge, a monthly check-in, a
-/// one-off follow-up.
+/// A local notification the app schedules for itself: a daily nudge or a one-off follow-up.
 nonisolated struct LocalReminder: Equatable, Sendable {
     /// App-scoped, such as `"daily"`. The scheduler namespaces it, so the same id given again
     /// replaces the pending reminder instead of adding a second one.
@@ -40,8 +39,6 @@ nonisolated struct LocalReminder: Equatable, Sendable {
     /// fires at 8:00 after the user flies somewhere else.
     nonisolated enum Schedule: Equatable, Sendable {
         case daily(hour: Int, minute: Int)
-        /// A `day` of 29, 30 or 31 is matched literally and skips the months without it.
-        case monthly(day: Int, hour: Int, minute: Int)
         case once(DateComponents)
     }
 }

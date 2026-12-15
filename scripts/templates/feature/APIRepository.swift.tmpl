@@ -6,9 +6,7 @@
 import Foundation
 
 /// Fetches `{{Name}}` from your API and keeps the last good answer for when a refresh fails.
-///
-/// With no `API_BASE_URL` it serves a sample instead, so a clone with no backend runs and
-/// contacts nobody, the rule `APIUserRepository` follows.
+/// With no `API_BASE_URL` it serves a sample instead.
 final nonisolated class API{{Name}}Repository: {{Name}}Repository {
     private let http: HTTPClient?
     private let store: any KeyValueStore

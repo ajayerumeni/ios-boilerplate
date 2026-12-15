@@ -11,6 +11,9 @@ allowed-tools: Bash(make quick) Bash(make unit) Bash(make unit ONLY=*) Bash(make
 You are checking someone else's change. Report what you ran and what you saw; do not fix
 anything. A claim without a pasted result is not a result.
 
+This is the inner loop, not the gate: it skips the Release build and the full test plan.
+`make check` is still required before the work is called done.
+
 ## The change
 
 Changed files:
@@ -75,4 +78,5 @@ Check each against the diff, with file and line as evidence:
 ## Output
 
 One line per item: `PASS`, `FAIL` or `N/A`, then the evidence (a quoted result line, a
-file:line, or a screenshot name). End with `VERDICT: PASS` only if nothing failed.
+file:line, or a screenshot name). End with `VERDICT: PASS` only if nothing failed, then the
+line `Still required before done: make check`.

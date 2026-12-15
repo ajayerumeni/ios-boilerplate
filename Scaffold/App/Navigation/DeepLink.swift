@@ -27,12 +27,4 @@ nonisolated enum DeepLink: Equatable, Sendable {
         default: return nil
         }
     }
-
-    /// The analytics property for this link, so the event never carries a raw URL.
-    var name: String {
-        switch self {
-        case .home: "home"
-        case .settings: "settings"
-        }
-    }
 }

@@ -19,13 +19,6 @@ struct ReminderRequestTests {
         #expect(components == DateComponents(hour: 8, minute: 30))
     }
 
-    @Test func `a monthly reminder repeats on its day, hour and minute`() {
-        let (components, repeats) = ReminderRequest.matching(.monthly(day: 1, hour: 9, minute: 0))
-
-        #expect(repeats)
-        #expect(components == DateComponents(day: 1, hour: 9, minute: 0))
-    }
-
     @Test func `a one-off reminder fires once at its components`() {
         let date = DateComponents(year: 2027, month: 1, day: 15, hour: 20, minute: 0)
 
@@ -38,7 +31,6 @@ struct ReminderRequestTests {
     /// No time zone in the components is what keeps 8:00 at 8:00 after the user travels.
     @Test func `repeating reminders carry no time zone`() {
         #expect(ReminderRequest.matching(.daily(hour: 8, minute: 0)).components.timeZone == nil)
-        #expect(ReminderRequest.matching(.monthly(day: 1, hour: 8, minute: 0)).components.timeZone == nil)
     }
 
     @Test func `the trigger is a calendar trigger that keeps the repeat flag`() {
@@ -68,10 +60,10 @@ struct ReminderRequestTests {
 
     @Test func `a reminder without a deep link carries no user info`() {
         let reminder = LocalReminder(
-            id: "monthly",
+            id: "daily",
             title: "Title",
             body: "Body",
-            schedule: .monthly(day: 1, hour: 9, minute: 0),
+            schedule: .daily(hour: 9, minute: 0),
         )
 
         let request = ReminderRequest.make(reminder)

@@ -120,7 +120,9 @@ custom_rules:
   # views live in; Theme.swift is where the literals are defined, and tests are exempt.
   theme_literal:
     name: Theme literal
-    regex: '\.(padding|spacing|cornerRadius|frame|offset|shadow|blur)\([^)\n]*?\b(?<![.\w])-?\d+(\.\d+)?\b|\b(spacing|cornerRadius|lineSpacing|radius)[ \t]*:[ \t]*-?\d+(\.\d+)?\b|\.font\([ \t]*\.(largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2|system)\b|\bFont\.system\(|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black|primary|secondary)\b|\bColor\([ \t]*(red|white|hue)[ \t]*:|\.(foregroundStyle|foregroundColor|background|tint|fill|stroke)\([ \t]*\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black)\b'
+    # Zero is exempt: `spacing: 0` removes space rather than choosing an amount. A bare
+    # `.padding()` is the system default, which no theme change reaches.
+    regex: '\.(padding|spacing|cornerRadius|frame|offset|shadow|blur)\([^)\n]*?\b(?<![.\w])(?!-?0(\.0+)?(?![.\d]))-?\d+(\.\d+)?\b|\b(spacing|cornerRadius|lineSpacing|radius)[ \t]*:[ \t]*(?!-?0(\.0+)?(?![.\d]))-?\d+(\.\d+)?\b|\.padding\([ \t]*(\.\w+[ \t]*)?\)|\.font\([ \t]*\.(largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2|system)\b|\bFont\.system\(|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black|primary|secondary)\b|\bColor\([ \t]*(red|white|hue)[ \t]*:|\.(foregroundStyle|foregroundColor|background|tint|fill|stroke)\([ \t]*\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black|primary|secondary|tertiary)\b'
     included:
       - '/(Features|App|Shared/UI)/'
     excluded:

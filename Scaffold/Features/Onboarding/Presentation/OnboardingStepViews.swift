@@ -18,8 +18,8 @@ struct OnboardingInfoStep: View {
     var body: some View {
         FlowStep(
             progress: progress,
-            title: step.title.localizedKey,
-            subtitle: step.subtitle?.localizedKey,
+            title: Text(step.title),
+            subtitle: step.subtitle.map { Text($0) },
             onBack: onBack,
             hero: {
                 if let systemImage = step.systemImage {
@@ -67,13 +67,13 @@ struct OnboardingChoiceStep: View {
     var body: some View {
         FlowStep(
             progress: progress,
-            title: step.title.localizedKey,
-            subtitle: step.subtitle?.localizedKey,
+            title: Text(step.title),
+            subtitle: step.subtitle.map { Text($0) },
             onBack: onBack,
             content: {
                 // Rows answer to `choiceRow.<option id>` in UI tests; `ChoiceList` sets that.
                 ChoiceList(options, selection: $selection) { option in
-                    ChoiceRow(option.title.localizedKey, systemImage: option.systemImage)
+                    ChoiceRow(Text(option.title), systemImage: option.systemImage)
                 }
             },
             actions: {
@@ -86,80 +86,6 @@ struct OnboardingChoiceStep: View {
                 .accessibilityIdentifier("onboardingContinueButton")
             },
         )
-    }
-}
-
-/// `.textEntry`: a field, Continue, and Skip when the step is optional.
-struct OnboardingTextEntryStep: View {
-    @Environment(\.theme) private var theme
-
-    let step: OnboardingStep
-    let placeholder: LocalizedStringResource
-    let isOptional: Bool
-    let progress: Double?
-    let onBack: (() -> Void)?
-    let onSubmit: (String) -> Void
-    let onSkip: () -> Void
-
-    @State private var text: String
-
-    init(
-        step: OnboardingStep,
-        placeholder: LocalizedStringResource,
-        isOptional: Bool,
-        answer: String?,
-        progress: Double?,
-        onBack: (() -> Void)?,
-        onSubmit: @escaping (String) -> Void,
-        onSkip: @escaping () -> Void,
-    ) {
-        self.step = step
-        self.placeholder = placeholder
-        self.isOptional = isOptional
-        self.progress = progress
-        self.onBack = onBack
-        self.onSubmit = onSubmit
-        self.onSkip = onSkip
-        _text = State(initialValue: answer ?? "")
-    }
-
-    private var canSubmit: Bool {
-        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    }
-
-    var body: some View {
-        FlowStep(
-            progress: progress,
-            title: step.title.localizedKey,
-            subtitle: step.subtitle?.localizedKey,
-            onBack: onBack,
-            content: {
-                VStack(alignment: .leading, spacing: theme.spacing.sm) {
-                    if isOptional {
-                        Pill("Optional")
-                    }
-
-                    OnboardingTextField(placeholder: placeholder, text: $text, onSubmit: { submit() })
-                }
-            },
-            actions: {
-                Button("Continue") { submit() }
-                    .buttonStyle(.primary)
-                    .disabled(!canSubmit)
-                    .accessibilityIdentifier("onboardingContinueButton")
-
-                if isOptional {
-                    Button("Skip", action: onSkip)
-                        .buttonStyle(.tertiary)
-                        .accessibilityIdentifier("onboardingSkipButton")
-                }
-            },
-        )
-    }
-
-    private func submit() {
-        guard canSubmit else { return }
-        onSubmit(text)
     }
 }
 
@@ -176,8 +102,8 @@ struct OnboardingNotificationStep: View {
     var body: some View {
         FlowStep(
             progress: progress,
-            title: step.title.localizedKey,
-            subtitle: step.subtitle?.localizedKey,
+            title: Text(step.title),
+            subtitle: step.subtitle.map { Text($0) },
             onBack: onBack,
             hero: { OnboardingNotificationPreview() },
             content: { EmptyView() },
@@ -265,34 +191,6 @@ private struct OnboardingSymbol: View {
     }
 }
 
-private struct OnboardingTextField: View {
-    @Environment(\.theme) private var theme
-
-    let placeholder: LocalizedStringResource
-    @Binding var text: String
-    let onSubmit: () -> Void
-
-    var body: some View {
-        TextField(text: $text, prompt: Text(placeholder)) {
-            Text(placeholder)
-        }
-        .font(theme.font.body)
-        .foregroundStyle(theme.color.textPrimary)
-        // Codes and handles, not prose: capitalising or correcting them changes the answer.
-        .textInputAutocapitalization(.never)
-        .autocorrectionDisabled()
-        .submitLabel(.continue)
-        .onSubmit(onSubmit)
-        .padding(theme.spacing.md)
-        .background(theme.color.surface, in: .rect(cornerRadius: theme.radius.md))
-        .overlay {
-            RoundedRectangle(cornerRadius: theme.radius.md)
-                .stroke(theme.color.border, lineWidth: 1)
-        }
-        .accessibilityIdentifier("onboardingTextField")
-    }
-}
-
 /// A stand-in for the reminder the user is being asked to allow: showing one is clearer
 /// than describing it. Example copy; match it to what the app actually sends.
 private struct OnboardingNotificationPreview: View {
@@ -318,19 +216,5 @@ private struct OnboardingNotificationPreview: View {
         }
         .card()
         .accessibilityElement(children: .combine)
-    }
-}
-
-// MARK: - Copy
-
-extension LocalizedStringResource {
-    /// This resource as a `LocalizedStringKey`, for the components that take one; SwiftUI has
-    /// no initializer between the two. Interpolating the resource keeps its own table, bundle
-    /// and locale. The interpolation is built by hand because a literal such as
-    /// `"\(resource)"` would put a bare `%@` key in the string catalog.
-    var localizedKey: LocalizedStringKey {
-        var interpolation = LocalizedStringKey.StringInterpolation(literalCapacity: 0, interpolationCount: 1)
-        interpolation.appendInterpolation(self)
-        return LocalizedStringKey(stringInterpolation: interpolation)
     }
 }

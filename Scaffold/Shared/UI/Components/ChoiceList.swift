@@ -5,16 +5,18 @@
 
 import SwiftUI
 
-/// A list of options the user picks from: one, with a `Binding<Option?>`, or several, with a
-/// `Binding<Set<Option>>`. Each option is a bordered row; a selected row takes the accent
-/// border and the `accentMuted` fill, and a radio or checkbox glyph so the state does not
-/// rest on colour alone.
+/// A list of options the user picks one from. Each option is a bordered row; the selected
+/// row takes the accent border and the `accentMuted` fill, and a radio glyph so the state
+/// does not rest on colour alone.
 ///
 /// ```swift
 /// ChoiceList(goals, selection: $goal) { goal in
-///     ChoiceRow(goal.title, systemImage: goal.symbol)
+///     ChoiceRow(Text(goal.title), systemImage: goal.symbol)
 /// }
 /// ```
+///
+/// Selecting never clears, as in a radio group: "none" is not an answer a user can give by
+/// tapping.
 ///
 /// Options must be unique: each one is its row's identity. For UI tests a row answers to
 /// `choiceRow.<id>` when the option is `Identifiable`, and to `choiceRow.<index>`, counted
@@ -23,18 +25,12 @@ struct ChoiceList<Option: Hashable, Row: View>: View {
     @Environment(\.theme) private var theme
 
     private let options: [Option]
-    private let selection: Selection
+    @Binding private var selection: Option?
     private let row: (Option) -> Row
 
     init(_ options: [Option], selection: Binding<Option?>, @ViewBuilder row: @escaping (Option) -> Row) {
         self.options = options
-        self.selection = .single(selection)
-        self.row = row
-    }
-
-    init(_ options: [Option], selection: Binding<Set<Option>>, @ViewBuilder row: @escaping (Option) -> Row) {
-        self.options = options
-        self.selection = .multiple(selection)
+        _selection = selection
         self.row = row
     }
 
@@ -42,17 +38,16 @@ struct ChoiceList<Option: Hashable, Row: View>: View {
         VStack(spacing: theme.spacing.sm) {
             ForEach(Array(options.enumerated()), id: \.element) { index, option in
                 ChoiceListItem(
-                    isSelected: selection.contains(option),
-                    allowsMultiple: selection.allowsMultiple,
-                    action: { selection.choose(option) },
+                    isSelected: selection == option,
+                    action: { selection = option },
                     label: row(option),
                 )
                 .accessibilityIdentifier(Self.accessibilityIdentifier(for: option, at: index))
             }
         }
-        // On the selected set rather than on a tap, so tapping the row that is already the
-        // single choice changes nothing and plays nothing.
-        .haptic(.selection, trigger: selection.selected(in: options))
+        // On the selection rather than on a tap, so tapping the row that is already chosen
+        // changes nothing and plays nothing.
+        .haptic(.selection, trigger: selection)
     }
 
     /// On the row's button, which is the element a UI test taps: the button merges its label
@@ -66,45 +61,6 @@ struct ChoiceList<Option: Hashable, Row: View>: View {
             "choiceRow.\(index)"
         }
     }
-
-    private enum Selection {
-        case single(Binding<Option?>)
-        case multiple(Binding<Set<Option>>)
-
-        var allowsMultiple: Bool {
-            if case .multiple = self {
-                true
-            } else {
-                false
-            }
-        }
-
-        func contains(_ option: Option) -> Bool {
-            switch self {
-            case let .single(binding): binding.wrappedValue == option
-            case let .multiple(binding): binding.wrappedValue.contains(option)
-            }
-        }
-
-        func selected(in options: [Option]) -> Set<Option> {
-            Set(options.filter { contains($0) })
-        }
-
-        /// Single choice selects and never clears, as a radio group does: "none" is not an
-        /// answer a user can give by tapping. Multiple choice toggles.
-        func choose(_ option: Option) {
-            switch self {
-            case let .single(binding):
-                binding.wrappedValue = option
-            case let .multiple(binding):
-                if binding.wrappedValue.contains(option) {
-                    binding.wrappedValue.remove(option)
-                } else {
-                    binding.wrappedValue.insert(option)
-                }
-            }
-        }
-    }
 }
 
 /// One bordered, tappable row. The caller's row view is the label; the border, fill,
@@ -114,7 +70,6 @@ private struct ChoiceListItem<RowContent: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let isSelected: Bool
-    let allowsMultiple: Bool
     let action: () -> Void
     let label: RowContent
 
@@ -124,7 +79,7 @@ private struct ChoiceListItem<RowContent: View>: View {
                 label
                     .frame(maxWidth: .infinity, alignment: .leading)
 
-                ChoiceIndicator(isSelected: isSelected, allowsMultiple: allowsMultiple)
+                ChoiceIndicator(isSelected: isSelected)
             }
             .padding(theme.spacing.md)
             .background(
@@ -148,22 +103,12 @@ private struct ChoiceIndicator: View {
     @Environment(\.theme) private var theme
 
     let isSelected: Bool
-    let allowsMultiple: Bool
 
     var body: some View {
-        Image(systemName: symbol)
+        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
             .font(theme.font.sectionTitle)
             .foregroundStyle(isSelected ? theme.color.accent : theme.color.border)
             .accessibilityHidden(true)
-    }
-
-    private var symbol: String {
-        switch (allowsMultiple, isSelected) {
-        case (false, false): "circle"
-        case (false, true): "checkmark.circle.fill"
-        case (true, false): "square"
-        case (true, true): "checkmark.square.fill"
-        }
     }
 }
 
@@ -188,41 +133,35 @@ private struct ChoiceRowButtonBody: View {
 
 // MARK: - Previews
 
-// Preview copy goes through `String` so it stays out of the string catalog.
+// Preview copy is `Text(verbatim:)` so it stays out of the string catalog.
 
-#Preview("Single choice") {
+#Preview("Choice list") {
     @Previewable @State var selection: String? = "Daily"
 
     ChoiceListPreview {
         ChoiceList(["Daily", "Weekly", "Monthly"], selection: $selection) { option in
-            ChoiceRow(LocalizedStringKey(option), systemImage: "calendar")
+            ChoiceRow(Text(verbatim: option), systemImage: "calendar")
         }
     }
 }
 
-#Preview("Multiple choice — dark") {
-    @Previewable @State var selection = Set(["Sleep"])
-    let subtitle = "A line of supporting copy."
+#Preview("Choice list — dark") {
+    @Previewable @State var selection: String? = "Sleep"
 
     ChoiceListPreview {
         ChoiceList(["Sleep", "Focus", "Fitness"], selection: $selection) { option in
-            ChoiceRow(LocalizedStringKey(option), subtitle: LocalizedStringKey(subtitle))
+            ChoiceRow(Text(verbatim: option))
         }
     }
     .preferredColorScheme(.dark)
 }
 
-#Preview("Single choice — large type") {
+#Preview("Choice list — large type") {
     @Previewable @State var selection: String?
-    let badge = "Popular"
 
     ChoiceListPreview {
         ChoiceList(["Friend", "App Store", "Instagram"], selection: $selection) { option in
-            ChoiceRow(
-                LocalizedStringKey(option),
-                systemImage: "person.2",
-                badge: option == "Friend" ? LocalizedStringKey(badge) : nil,
-            )
+            ChoiceRow(Text(verbatim: option), systemImage: "person.2")
         }
     }
     .dynamicTypeSize(.accessibility3)

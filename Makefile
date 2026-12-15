@@ -48,7 +48,7 @@ doctor: ## Assert pinned tools are installed; warn when Xcode differs from CI
 		[ "$$xcode" = "$(CI_XCODE)" ] || echo "warning: Xcode is $$xcode but CI pins $(CI_XCODE) (.github/workflows/ci.yml)."
 	@# Secrets.xcconfig is included last, so a key it repeats overrides Shared.xcconfig even when
 	@# blank. Only key names are matched; no value is printed.
-	@! grep -qE '^[[:space:]]*(DEVELOPMENT_TEAM|APP_BUNDLE_ID|API_BASE_URL|APP_GROUP_ID|POSTHOG_HOST)[[:space:]]*=' Config/Secrets.xcconfig 2>/dev/null \
+	@! grep -qE '^[[:space:]]*(DEVELOPMENT_TEAM|APP_BUNDLE_ID|APP_NAME|APP_URL_SCHEME|API_BASE_URL|APP_GROUP_ID|POSTHOG_HOST|PRIVACY_POLICY_URL|TERMS_OF_USE_URL|SUPPORT_EMAIL|APP_STORE_ID)[[:space:]]*=' Config/Secrets.xcconfig 2>/dev/null \
 		|| echo "warning: Config/Secrets.xcconfig sets a key that belongs in Config/Shared.xcconfig, overriding it. See docs/configuration.md."
 
 # XCUITest launches intermittently fail preflight with "Busy" when the simulator is

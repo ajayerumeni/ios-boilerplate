@@ -11,8 +11,6 @@ import Testing
 struct UserAttributeTests {
     @Test func `fixed attributes use the dashboard's names`() {
         #expect(UserAttribute.selfReportedSource.key == "self_reported_source")
-        #expect(UserAttribute.creatorCode.key == "creator_code")
-        #expect(UserAttribute.ageBracket.key == "age_bracket")
     }
 
     @Test func `an onboarding answer is keyed by its step`() {

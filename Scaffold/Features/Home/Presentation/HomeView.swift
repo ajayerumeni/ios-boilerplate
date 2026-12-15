@@ -63,12 +63,18 @@ private struct HomeHeader: View {
                     .foregroundStyle(theme.color.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Button("Settings", systemImage: "gearshape", action: onOpenSettings)
-                    .labelStyle(.iconOnly)
-                    .font(theme.font.sectionTitle)
-                    .foregroundStyle(theme.color.textSecondary)
-                    .frame(minWidth: theme.layout.minimumHitTarget, minHeight: theme.layout.minimumHitTarget)
-                    .accessibilityIdentifier("settingsButton")
+                // The frame and shape sit inside the label: on the button they would size the
+                // layout but leave the tappable area the glyph's.
+                Button(action: onOpenSettings) {
+                    Image(systemName: "gearshape")
+                        .font(theme.font.sectionTitle)
+                        .foregroundStyle(theme.color.textSecondary)
+                        .frame(width: theme.layout.minimumHitTarget, height: theme.layout.minimumHitTarget)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Settings")
+                .accessibilityIdentifier("settingsButton")
             }
 
             Text(

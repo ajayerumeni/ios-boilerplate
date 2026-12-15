@@ -11,13 +11,15 @@ Languages are read from the project's `knownRegions` as well as from the catalog
 a language in Xcode makes every untranslated key fail here at once rather than surfacing in
 App Review screenshots.
 
-Usage: scripts/check-strings.py [catalog.xcstrings ...]   (defaults to every catalog in the repo)
+Usage: scripts/check-strings.py [catalog.xcstrings ...]   (defaults to every catalog git tracks)
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -84,10 +86,26 @@ def check(catalog: Path, regions: set[str]) -> list[str]:
     return problems
 
 
+SKIPPED_DIRS = {".git", ".claude", "node_modules", "ref", ".build", "DerivedData"}
+
+
+def tracked_catalogs() -> list[Path]:
+    """The catalogs git tracks, so worktrees, build output and vendored checkouts stay out."""
+    try:
+        listed = subprocess.run(
+            ["git", "ls-files", "-z", "*.xcstrings"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout
+        return sorted(ROOT / name for name in listed.split("\0") if name and (ROOT / name).is_file())
+    except (OSError, subprocess.CalledProcessError):
+        found = []
+        for folder, dirs, files in os.walk(ROOT):
+            dirs[:] = [d for d in dirs if d not in SKIPPED_DIRS]
+            found += [Path(folder) / f for f in files if f.endswith(".xcstrings")]
+        return sorted(found)
+
+
 def main() -> int:
-    catalogs = [Path(arg).resolve() for arg in sys.argv[1:]] or sorted(
-        path for path in ROOT.rglob("*.xcstrings") if ".build" not in path.parts and "DerivedData" not in path.parts
-    )
+    catalogs = [Path(arg).resolve() for arg in sys.argv[1:]] or tracked_catalogs()
     regions = project_regions()
     problems = [problem for catalog in catalogs for problem in check(catalog, regions)]
     for problem in problems:

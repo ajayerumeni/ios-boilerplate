@@ -10,8 +10,8 @@ import SwiftUI
 /// bottom.
 ///
 /// ```swift
-/// FlowStep(progress: 0.4, title: "How often?", subtitle: "We'll tailor your plan.", onBack: back) {
-///     ChoiceList(options, selection: $answer) { ChoiceRow($0.title) }
+/// FlowStep(progress: 0.4, title: Text("How often?"), subtitle: Text("We'll tailor your plan."), onBack: back) {
+///     ChoiceList(options, selection: $answer) { ChoiceRow(Text($0.title)) }
 /// } actions: {
 ///     Button("Continue", action: next).buttonStyle(.primary).disabled(answer == nil)
 /// }
@@ -29,8 +29,8 @@ struct FlowStep<Hero: View, Content: View, Actions: View>: View {
     @Environment(\.theme) private var theme
 
     private let progress: Double?
-    private let title: LocalizedStringKey
-    private let subtitle: LocalizedStringKey?
+    private let title: Text
+    private let subtitle: Text?
     private let onBack: (() -> Void)?
     /// `nil` rather than `EmptyView` when there is no hero, so the stack adds no spacing for
     /// a slot with nothing in it.
@@ -40,8 +40,8 @@ struct FlowStep<Hero: View, Content: View, Actions: View>: View {
 
     init(
         progress: Double?,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey? = nil,
+        title: Text,
+        subtitle: Text? = nil,
         onBack: (() -> Void)? = nil,
         @ViewBuilder hero: () -> Hero,
         @ViewBuilder content: () -> Content,
@@ -60,8 +60,8 @@ struct FlowStep<Hero: View, Content: View, Actions: View>: View {
 
     private init(
         progress: Double?,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey?,
+        title: Text,
+        subtitle: Text?,
         onBack: (() -> Void)?,
         hero: Hero?,
         content: Content,
@@ -117,8 +117,8 @@ struct FlowStep<Hero: View, Content: View, Actions: View>: View {
 extension FlowStep where Hero == EmptyView {
     init(
         progress: Double?,
-        title: LocalizedStringKey,
-        subtitle: LocalizedStringKey? = nil,
+        title: Text,
+        subtitle: Text? = nil,
         onBack: (() -> Void)? = nil,
         @ViewBuilder content: () -> Content,
         @ViewBuilder actions: () -> Actions,
@@ -140,18 +140,18 @@ extension FlowStep where Hero == EmptyView {
 private struct FlowStepHeader: View {
     @Environment(\.theme) private var theme
 
-    let title: LocalizedStringKey
-    let subtitle: LocalizedStringKey?
+    let title: Text
+    let subtitle: Text?
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.sm) {
-            Text(title)
+            title
                 .font(theme.font.screenTitle)
                 .foregroundStyle(theme.color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
 
             if let subtitle {
-                Text(subtitle)
+                subtitle
                     .font(theme.font.body)
                     .foregroundStyle(theme.color.textSecondary)
             }
@@ -268,7 +268,7 @@ private struct PinnedBar<Bar: View>: ViewModifier {
 
 // MARK: - Previews
 
-// Preview copy goes through `String` so it stays out of the string catalog.
+// Preview copy is `Text(verbatim:)` so it stays out of the string catalog.
 
 #Preview("Question") {
     FlowStepQuestionPreview()
@@ -298,20 +298,22 @@ private struct FlowStepQuestionPreview: View {
     var body: some View {
         FlowStep(
             progress: 0.4,
-            title: LocalizedStringKey(title),
-            subtitle: LocalizedStringKey(subtitle),
+            title: Text(verbatim: title),
+            subtitle: Text(verbatim: subtitle),
             onBack: back,
-        ) {
-            ChoiceList(options, selection: $selection) { option in
-                ChoiceRow(LocalizedStringKey(option), systemImage: "calendar")
-            }
-        } actions: {
-            Button {} label: {
-                Text(verbatim: "Continue")
-            }
-            .buttonStyle(.primary)
-            .disabled(selection == nil)
-        }
+            content: {
+                ChoiceList(options, selection: $selection) { option in
+                    ChoiceRow(Text(verbatim: option), systemImage: "calendar")
+                }
+            },
+            actions: {
+                Button {} label: {
+                    Text(verbatim: "Continue")
+                }
+                .buttonStyle(.primary)
+                .disabled(selection == nil)
+            },
+        )
     }
 
     private func back() {}
@@ -324,24 +326,29 @@ private struct FlowStepPrimerPreview: View {
     private let subtitle = "A nudge at the time you choose. Nothing else."
 
     var body: some View {
-        FlowStep(progress: 0.8, title: LocalizedStringKey(title), subtitle: LocalizedStringKey(subtitle)) {
-            Image(systemName: "bell.badge")
-                .font(theme.font.screenTitle)
-                .foregroundStyle(theme.color.accent)
-                .padding(theme.spacing.xl)
-                .background(theme.color.accentMuted, in: .circle)
-        } content: {
-            EmptyView()
-        } actions: {
-            Button {} label: {
-                Text(verbatim: "Turn on reminders")
-            }
-            .buttonStyle(.primary)
+        FlowStep(
+            progress: 0.8,
+            title: Text(verbatim: title),
+            subtitle: Text(verbatim: subtitle),
+            hero: {
+                Image(systemName: "bell.badge")
+                    .font(theme.font.screenTitle)
+                    .foregroundStyle(theme.color.accent)
+                    .padding(theme.spacing.xl)
+                    .background(theme.color.accentMuted, in: .circle)
+            },
+            content: { EmptyView() },
+            actions: {
+                Button {} label: {
+                    Text(verbatim: "Turn on reminders")
+                }
+                .buttonStyle(.primary)
 
-            Button {} label: {
-                Text(verbatim: "Not now")
-            }
-            .buttonStyle(.tertiary)
-        }
+                Button {} label: {
+                    Text(verbatim: "Not now")
+                }
+                .buttonStyle(.tertiary)
+            },
+        )
     }
 }

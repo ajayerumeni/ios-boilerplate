@@ -35,17 +35,23 @@ final class OnboardingHarness {
                     OnboardingOption(id: "friend_or_family", title: "Friend or family"),
                 ]),
             ),
-            OnboardingStep(id: .creatorCode, title: "Code", kind: .textEntry(placeholder: "Code", isOptional: true)),
             OnboardingStep(id: .notifications, title: "Reminders", kind: .notificationPriming),
             OnboardingStep(id: .paywall, title: "Done", kind: .paywall(.onboardingComplete)),
         ],
     )
 
-    /// A single required text step and no paywall.
-    static let requiredTextFlow = OnboardingFlow(
-        version: "test-required",
+    /// A single choice step and no paywall.
+    static let noPaywallFlow = OnboardingFlow(
+        version: "test-no-paywall",
         steps: [
-            OnboardingStep(id: .creatorCode, title: "Code", kind: .textEntry(placeholder: "Code", isOptional: false)),
+            OnboardingStep(
+                id: .goal,
+                title: "Goal",
+                kind: .singleChoice([
+                    OnboardingOption(id: "habit", title: "Habit"),
+                    OnboardingOption(id: "learn", title: "Learn"),
+                ]),
+            ),
         ],
     )
 
@@ -102,7 +108,7 @@ final class OnboardingHarness {
     }
 
     func permission(granted: Bool, choice: String) -> AnalyticsEvent {
-        var properties = stepProperties(.notifications, at: 4)
+        var properties = stepProperties(.notifications, at: 3)
         properties["granted"] = String(granted)
         properties["choice"] = choice
         return AnalyticsEvent(.notificationPermissionAnswered, properties: properties)

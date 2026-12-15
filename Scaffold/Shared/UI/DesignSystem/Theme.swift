@@ -54,9 +54,9 @@ extension Theme {
         var textSecondary: Color
         /// Destructive actions and error states.
         var danger: Color
-        /// A quiet wash of ``accent``: a selected row's fill, a pill, a progress track. Opaque
-        /// rather than a translucent accent so it reads the same on any surface, and light
-        /// enough that ``accent`` text on it still clears 4.5:1.
+        /// A quiet wash of ``accent``: a selected row's fill, a symbol's backdrop, a progress
+        /// track. Opaque rather than a translucent accent so it reads the same on any surface,
+        /// and light enough that ``accent`` text on it still clears 4.5:1.
         var accentMuted: Color
         /// Something done: a completed step, a milestone. Never the only signal — pair it with
         /// a symbol or copy, since a red–green colour deficiency erases it against ``danger``.

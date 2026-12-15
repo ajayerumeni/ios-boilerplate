@@ -9,13 +9,8 @@ import Foundation
 ///
 /// A closed set for the same reason as `AnalyticsEvent.Name`: an audience filter on the
 /// dashboard names a key, and a key that drifts in code matches nobody without an error.
-///
-/// Send an age bracket, never a birthdate: attributes leave the device, and a bracket is
-/// all an audience filter needs.
 nonisolated enum UserAttribute: Hashable, Sendable {
     case selfReportedSource
-    case creatorCode
-    case ageBracket
     /// An onboarding answer. Pass `OnboardingStepID.rawValue`.
     case onboardingAnswer(String)
 
@@ -23,8 +18,6 @@ nonisolated enum UserAttribute: Hashable, Sendable {
     var key: String {
         switch self {
         case .selfReportedSource: "self_reported_source"
-        case .creatorCode: "creator_code"
-        case .ageBracket: "age_bracket"
         case let .onboardingAnswer(stepID): "onboarding_\(stepID)"
         }
     }

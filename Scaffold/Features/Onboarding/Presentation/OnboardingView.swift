@@ -41,17 +41,6 @@ struct OnboardingView: View {
                         onBack: backAction,
                         onAnswer: { viewModel.answer($0) },
                     )
-                case let .textEntry(placeholder, isOptional):
-                    OnboardingTextEntryStep(
-                        step: step,
-                        placeholder: placeholder,
-                        isOptional: isOptional,
-                        answer: viewModel.answer(for: step.id),
-                        progress: viewModel.progressFraction,
-                        onBack: backAction,
-                        onSubmit: { viewModel.answer($0) },
-                        onSkip: { viewModel.skip() },
-                    )
                 case .notificationPriming:
                     OnboardingNotificationStep(
                         step: step,
@@ -86,7 +75,6 @@ struct OnboardingView: View {
     /// `nil` hides the back button.
     private var backAction: (() -> Void)? {
         guard viewModel.canGoBack else { return nil }
-        let viewModel = viewModel
         return { viewModel.back() }
     }
 
@@ -112,10 +100,6 @@ struct OnboardingView: View {
 #Preview("Choice — dark") {
     OnboardingView(viewModel: .preview(at: .goal))
         .preferredColorScheme(.dark)
-}
-
-#Preview("Text entry") {
-    OnboardingView(viewModel: .preview(at: .creatorCode))
 }
 
 #Preview("Notifications") {

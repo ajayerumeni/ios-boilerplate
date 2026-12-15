@@ -25,11 +25,6 @@ final class OnboardingUITests: XCTestCase {
         step("welcome").buttons["onboardingContinueButton"].tap()
         chooseFirstOption(in: step("goal"))
         chooseFirstOption(in: step("source"))
-
-        let creatorCode = step("creator_code")
-        XCTAssertTrue(creatorCode.descendants(matching: .any)["onboardingTextField"].exists)
-        creatorCode.buttons["onboardingSkipButton"].tap()
-
         step("notifications").buttons["notNowButton"].tap()
 
         let closePaywall = app.buttons["closePaywallButton"]

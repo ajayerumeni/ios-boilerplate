@@ -5,28 +5,19 @@
 
 import SwiftUI
 
-/// The usual content of a ``ChoiceList`` row: an optional symbol, a title, an optional
-/// subtitle and an optional ``Pill``. The list draws the border, fill and selection glyph,
-/// so a row that needs a different shape is any other view passed to the list instead.
+/// The usual content of a ``ChoiceList`` row: an optional symbol and a title. The list draws
+/// the border, fill and selection glyph, so a row that needs more is any other view passed
+/// to the list instead.
 struct ChoiceRow: View {
     @Environment(\.theme) private var theme
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private let title: LocalizedStringKey
-    private let subtitle: LocalizedStringKey?
+    private let title: Text
     private let systemImage: String?
-    private let badge: LocalizedStringKey?
 
-    init(
-        _ title: LocalizedStringKey,
-        subtitle: LocalizedStringKey? = nil,
-        systemImage: String? = nil,
-        badge: LocalizedStringKey? = nil,
-    ) {
+    init(_ title: Text, systemImage: String? = nil) {
         self.title = title
-        self.subtitle = subtitle
         self.systemImage = systemImage
-        self.badge = badge
     }
 
     var body: some View {
@@ -44,22 +35,9 @@ struct ChoiceRow: View {
                     .accessibilityHidden(true)
             }
 
-            VStack(alignment: .leading, spacing: theme.spacing.xs) {
-                Text(title)
-                    .font(theme.font.body)
-                    .foregroundStyle(theme.color.textPrimary)
-
-                if let subtitle {
-                    Text(subtitle)
-                        .font(theme.font.caption)
-                        .foregroundStyle(theme.color.textSecondary)
-                }
-
-                if let badge {
-                    Pill(badge)
-                        .padding(.top, theme.spacing.xs)
-                }
-            }
+            title
+                .font(theme.font.body)
+                .foregroundStyle(theme.color.textPrimary)
         }
         .multilineTextAlignment(.leading)
     }
@@ -67,7 +45,7 @@ struct ChoiceRow: View {
 
 // MARK: - Previews
 
-// Preview copy goes through `String` so it stays out of the string catalog.
+// Preview copy is `Text(verbatim:)` so it stays out of the string catalog.
 
 #Preview("Choice row") {
     ChoiceRowPreview()
@@ -86,20 +64,11 @@ struct ChoiceRow: View {
 private struct ChoiceRowPreview: View {
     @Environment(\.theme) private var theme
 
-    private let title = "Every morning"
-    private let subtitle = "A short reminder before the day starts."
-    private let badge = "Popular"
-
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.lg) {
-            ChoiceRow(LocalizedStringKey(title))
+            ChoiceRow(Text(verbatim: "Every morning"))
 
-            ChoiceRow(
-                LocalizedStringKey(title),
-                subtitle: LocalizedStringKey(subtitle),
-                systemImage: "sunrise",
-                badge: LocalizedStringKey(badge),
-            )
+            ChoiceRow(Text(verbatim: "Every morning"), systemImage: "sunrise")
         }
         .padding(theme.spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

@@ -5,8 +5,6 @@
 
 import SwiftUI
 
-/// Built the way `HomeView` is: a thin parent that composes sections, each section its own
-/// `View` with narrow inputs, and every value read off `\.theme`.
 struct {{Name}}View: View {
     @Environment(\.theme) private var theme
     @State private var viewModel: {{Name}}ViewModel
@@ -37,8 +35,6 @@ struct {{Name}}View: View {
 
 // MARK: - Sections
 
-/// Renders one state. A separate `View` rather than a computed property, so it forms its own
-/// invalidation boundary and takes only the state it reads.
 private struct {{Name}}StateView: View {
     let state: {{Name}}ViewState
     let retry: () async -> Void
@@ -89,24 +85,11 @@ private struct {{Name}}Card: View {
     }
 }
 
-#Preview("Loaded — dark") {
-    NavigationStack {
-        {{Name}}View(viewModel: .preview(state: .loaded(title: "Sample")))
-    }
-    .preferredColorScheme(.dark)
-}
-
-#Preview("Loaded — large type") {
+#Preview("Large type") {
     NavigationStack {
         {{Name}}View(viewModel: .preview(state: .loaded(title: "Sample")))
     }
     .dynamicTypeSize(.accessibility3)
-}
-
-#Preview("Loading") {
-    NavigationStack {
-        {{Name}}View(viewModel: .preview(state: .loading))
-    }
 }
 
 #Preview("Error") {

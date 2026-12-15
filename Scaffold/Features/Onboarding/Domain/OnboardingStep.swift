@@ -16,7 +16,6 @@ nonisolated enum OnboardingStepID: String, CaseIterable, Sendable {
     case welcome
     case goal
     case source
-    case creatorCode = "creator_code"
     case notifications
     case paywall
 }
@@ -50,8 +49,6 @@ nonisolated struct OnboardingStep: Equatable, Sendable {
         case info
         /// One option, recorded as its `id`.
         case singleChoice([OnboardingOption])
-        /// Free text, trimmed. An optional step offers Skip, which records nothing.
-        case textEntry(placeholder: LocalizedStringResource, isOptional: Bool)
         /// Explains reminders before the system prompt. Records the permission, not an answer.
         case notificationPriming
         /// Presents the campaign for the placement, with the answers as params, and finishes

@@ -5,8 +5,7 @@
 
 import Foundation
 
-/// One type for the wire, the cache and the screen while the three shapes match, as `User`
-/// is. Split out a `Data/` entity with a mapping once the API's shape stops matching this.
+/// Split out a `Data/` entity with a mapping once the API's shape stops matching this.
 nonisolated struct {{Name}}: Codable, Equatable, Sendable {
     let title: String
 }

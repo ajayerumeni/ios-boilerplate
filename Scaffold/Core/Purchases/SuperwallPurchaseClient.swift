@@ -66,9 +66,10 @@ final class SuperwallPurchaseClient: PurchaseClient {
         // A UUID-shaped user id becomes the StoreKit `appAccountToken`, so every App Store
         // transaction, and every server notification about it, carries the install id.
         superwall.identify(userId: installID.uuidString)
-        // Superwall's dashboard PostHog integration sends renewals and refunds to this person.
-        if let distinctID = analytics.distinctID {
-            superwall.setIntegrationAttribute(.posthogUserId, distinctID)
+        // Superwall's dashboard PostHog integration sends renewals and refunds to this person,
+        // so the link exists only while the user shares usage data.
+        if eventTrackingBehavior == .all {
+            superwall.setIntegrationAttribute(.posthogUserId, analytics.distinctID)
         }
         if !pendingAttributes.isEmpty {
             superwall.setUserAttributes(Self.superwallAttributes(pendingAttributes))
@@ -131,6 +132,7 @@ final class SuperwallPurchaseClient: PurchaseClient {
         eventTrackingBehavior = isEnabled ? .all : .superwallOnly
         guard Superwall.isInitialized else { return }
         Superwall.shared.eventTrackingBehavior = eventTrackingBehavior
+        Superwall.shared.setIntegrationAttribute(.posthogUserId, isEnabled ? analytics.distinctID : nil)
     }
 
     /// `nil` for `.unknown`: the one status that is not an answer.
