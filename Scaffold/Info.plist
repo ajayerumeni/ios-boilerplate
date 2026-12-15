@@ -17,6 +17,27 @@
 	<string>$(POSTHOG_HOST)</string>
 	<key>AppGroupID</key>
 	<string>$(APP_GROUP_ID)</string>
+	<key>PrivacyPolicyURL</key>
+	<string>$(PRIVACY_POLICY_URL)</string>
+	<key>TermsOfUseURL</key>
+	<string>$(TERMS_OF_USE_URL)</string>
+	<key>SupportEmail</key>
+	<string>$(SUPPORT_EMAIL)</string>
+	<key>AppStoreID</key>
+	<string>$(APP_STORE_ID)</string>
+	<!-- The custom scheme the app answers, for app-to-app handoff and notification taps.
+	     Links that reach people should be universal links: docs/recipes/deep-links.md. -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>$(APP_URL_SCHEME)</string>
+			</array>
+		</dict>
+	</array>
 	<!-- The app uses only the platform's TLS, which is exempt from export compliance.
 	     Declaring it here answers the encryption question once instead of on every
 	     TestFlight upload. Change to true, and file the paperwork, if you add your own

@@ -13,15 +13,22 @@ system on someone's device. So configuration is either **baked in at build time*
 
 ```text
 Config/
-├── Shared.xcconfig           Common values. Tracked.
+├── Shared.xcconfig           Identity and public values. Tracked.
 ├── Debug.xcconfig            Debug overrides. Tracked.
 ├── Release.xcconfig          Release overrides. Tracked.
-├── Secrets.example.xcconfig  Documents every key. Tracked.
-└── Secrets.xcconfig          Your real values. Gitignored, optional.
+├── Secrets.example.xcconfig  The vendor keys. Tracked.
+└── Secrets.xcconfig          Your vendor keys. Gitignored, optional.
 ```
 
 `Shared.xcconfig` ends with `#include? "Secrets.xcconfig"`. The `?` makes the include
 optional, which is what lets a fresh clone build before you have created the file.
+
+Because the include comes last, any key `Secrets.xcconfig` assigns wins over
+`Shared.xcconfig`, **even an empty one**. Keep identity and public values (team, bundle
+ID, API URL, App Group, links) in `Shared.xcconfig` and only vendor keys in
+`Secrets.xcconfig`. `make doctor` warns when a local `Secrets.xcconfig` repeats a key
+that belongs in `Shared.xcconfig`. Release CI relies on the same precedence on purpose:
+it writes the team ID and any configured values into `Secrets.xcconfig` before archiving.
 
 Values reach the app through `Info.plist`, which carries `$(VAR)` substitutions, and
 are read back by `AppConfig`.
@@ -40,16 +47,28 @@ accounts at all. `AppEnvironmentTests` enforces that for every client `AppEnviro
 
 ## Keys
 
+In `Shared.xcconfig`:
+
 | Key | Where to find it | Blank means |
 |---|---|---|
+| `APP_NAME` | Set by `scripts/rename-project.py` | — |
 | `DEVELOPMENT_TEAM` | developer.apple.com → Membership → Team ID | Signing must be set manually in Xcode |
 | `APP_BUNDLE_ID` | You choose it | — (has a default) |
 | `API_BASE_URL` | Your backend's base URL | `APIUserRepository` returns sample data and makes no request |
+| `POSTHOG_HOST` | Your PostHog region | Defaults to EU cloud |
+| `APP_GROUP_ID` | Your App Group, once a widget or extension needs one | The app writes to its own defaults |
+| `PRIVACY_POLICY_URL` `TERMS_OF_USE_URL` | Your published pages. App Review expects both on a subscription app | The Settings row is hidden |
+| `SUPPORT_EMAIL` | The inbox that answers users | The Contact row is hidden |
+| `APP_STORE_ID` | App Store Connect → App Information → Apple ID (digits) | The Rate row is hidden |
+| `APP_URL_SCHEME` | Derived from `APP_NAME` (`MyApp` answers `myapp://`) | — |
+
+In `Secrets.xcconfig`:
+
+| Key | Where to find it | Blank means |
+|---|---|---|
 | `SUPERWALL_API_KEY` | Superwall → Settings → Keys → Public API Key (`pk_…`) | Purchases no-op; nobody is entitled |
 | `SENTRY_DSN` | Sentry → Settings → Projects → Client Keys | No crash reporting |
 | `POSTHOG_API_KEY` | PostHog → Project settings → the project token (`phc_…`). A personal API key (`phx_…`) disables the SDK at setup | No analytics |
-| `POSTHOG_HOST` | Your PostHog region | Defaults to EU cloud |
-| `APP_GROUP_ID` | Your App Group, once a widget or extension needs one | The app writes to its own defaults |
 
 ## Turning integrations off for a run
 

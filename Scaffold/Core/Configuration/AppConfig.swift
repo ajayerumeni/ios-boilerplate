@@ -27,6 +27,13 @@ nonisolated struct AppConfig: Sendable {
     let postHogHost: String
     /// Shared container for widgets and extensions. `nil` until an app needs one.
     let appGroupID: String?
+    /// Public links and identifiers shown in Settings. A `nil` hides its row, so a clone
+    /// without them never ships a dead link.
+    let privacyPolicyURL: URL?
+    let termsOfUseURL: URL?
+    let supportEmail: String?
+    /// The numeric App Store ID, for the write-a-review link. Known once the app record exists.
+    let appStoreID: String?
 
     static let postHogDefaultHost = "https://eu.i.posthog.com"
 
@@ -46,6 +53,10 @@ nonisolated struct AppConfig: Sendable {
             postHogAPIKey: integrationValue(.postHogAPIKey),
             postHogHost: Self.value(for: .postHogHost, in: bundle) ?? Self.postHogDefaultHost,
             appGroupID: Self.value(for: .appGroupID, in: bundle),
+            privacyPolicyURL: Self.value(for: .privacyPolicyURL, in: bundle).flatMap(URL.init(string:)),
+            termsOfUseURL: Self.value(for: .termsOfUseURL, in: bundle).flatMap(URL.init(string:)),
+            supportEmail: Self.value(for: .supportEmail, in: bundle),
+            appStoreID: Self.value(for: .appStoreID, in: bundle),
         )
     }
 
@@ -56,6 +67,10 @@ nonisolated struct AppConfig: Sendable {
         postHogAPIKey: String?,
         postHogHost: String = AppConfig.postHogDefaultHost,
         appGroupID: String? = nil,
+        privacyPolicyURL: URL? = nil,
+        termsOfUseURL: URL? = nil,
+        supportEmail: String? = nil,
+        appStoreID: String? = nil,
     ) {
         self.apiBaseURL = apiBaseURL
         self.superwallAPIKey = superwallAPIKey
@@ -63,10 +78,15 @@ nonisolated struct AppConfig: Sendable {
         self.postHogAPIKey = postHogAPIKey
         self.postHogHost = postHogHost
         self.appGroupID = appGroupID
+        self.privacyPolicyURL = privacyPolicyURL
+        self.termsOfUseURL = termsOfUseURL
+        self.supportEmail = supportEmail
+        self.appStoreID = appStoreID
     }
 
     /// Info.plist keys populated from xcconfig. Adding a case here means adding the
-    /// matching entry to `Info.plist` and `Config/Secrets.example.xcconfig`.
+    /// matching entry to `Info.plist`, and to `Config/Shared.xcconfig` for a public value
+    /// or `Config/Secrets.example.xcconfig` for a vendor key.
     enum Key: String {
         case apiBaseURL = "APIBaseURL"
         case superwallAPIKey = "SuperwallAPIKey"
@@ -74,6 +94,10 @@ nonisolated struct AppConfig: Sendable {
         case postHogAPIKey = "PostHogAPIKey"
         case postHogHost = "PostHogHost"
         case appGroupID = "AppGroupID"
+        case privacyPolicyURL = "PrivacyPolicyURL"
+        case termsOfUseURL = "TermsOfUseURL"
+        case supportEmail = "SupportEmail"
+        case appStoreID = "AppStoreID"
     }
 
     /// Treats whitespace-only values as absent. An unset xcconfig variable
