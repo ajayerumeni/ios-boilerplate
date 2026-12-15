@@ -45,6 +45,9 @@ extension Container {
         Factory(self) { self.appEnvironment().notificationScheduler }
     }
 
+    /// Main-actor isolated, as FactoryKit's own tests register a main-actor type: members of
+    /// this extension are otherwise nonisolated, and so is the registration closure.
+    @MainActor
     var appRouter: Factory<AppRouter> {
         Factory(self) { AppRouter() }
     }
