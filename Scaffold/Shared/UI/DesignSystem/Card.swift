@@ -22,10 +22,9 @@ private struct CardSurface: ViewModifier {
             .frame(maxWidth: .infinity, alignment: .leading)
             // The border carries the separation in dark mode, where a shadow on a near-black
             // background is invisible; the shadow carries it in light mode. Both are always
-            // present so neither appearance is a special case. The shadow is on the surface
-            // fill because `.shadow` on the content gives every text and icon its own halo.
+            // present so neither appearance is a special case.
             .background(
-                theme.color.surface.shadow(.drop(color: .black.opacity(0.06), radius: 12, y: 4)),
+                theme.color.surface.shadow(theme.elevation.card),
                 in: .rect(cornerRadius: theme.radius.lg),
             )
             .overlay {
@@ -36,19 +35,30 @@ private struct CardSurface: ViewModifier {
 }
 
 #Preview("Card") {
-    @Previewable @Environment(\.theme) var theme
+    CardPreview()
+}
 
-    VStack(alignment: .leading, spacing: theme.spacing.xs) {
-        Text("Example user")
-            .font(theme.font.caption)
-            .foregroundStyle(theme.color.textSecondary)
+#Preview("Card — dark") {
+    CardPreview()
+        .preferredColorScheme(.dark)
+}
 
-        Text(verbatim: "hello@example.com")
-            .font(theme.font.body)
-            .foregroundStyle(theme.color.textPrimary)
+private struct CardPreview: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacing.xs) {
+            Text("Example user")
+                .font(theme.font.caption)
+                .foregroundStyle(theme.color.textSecondary)
+
+            Text(verbatim: "hello@example.com")
+                .font(theme.font.body)
+                .foregroundStyle(theme.color.textPrimary)
+        }
+        .card()
+        .padding(theme.spacing.xl)
+        .frame(maxHeight: .infinity)
+        .background(theme.color.background)
     }
-    .card()
-    .padding(theme.spacing.xl)
-    .frame(maxHeight: .infinity)
-    .background(theme.color.background)
 }

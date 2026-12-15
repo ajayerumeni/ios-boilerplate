@@ -1,0 +1,55 @@
+//
+//  {{Name}}View.swift
+//  {{App}}
+//
+
+import SwiftUI
+
+/// A screen that renders what it is handed, so it has no view model. Give it one, and a
+/// `Domain/` to call, once it loads data, validates input or holds behaviour worth testing.
+struct {{Name}}View: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        ScrollView {
+            {{Name}}Placeholder()
+                .frame(maxWidth: theme.layout.readableWidth, alignment: .leading)
+                .padding(theme.spacing.xl)
+                .frame(maxWidth: .infinity)
+                // On the content, not the `ScrollView`: a `ScrollView` made a container is
+                // filed under `scrollViews`, and UI tests look for the screen in `otherElements`.
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("{{Name}}View")
+        }
+        .background(theme.color.background)
+        .scrollBounceBehavior(.basedOnSize)
+        .navigationTitle("{{Title}}")
+    }
+}
+
+// MARK: - Sections
+
+private struct {{Name}}Placeholder: View {
+    var body: some View {
+        StatusMessage(
+            systemImage: "square.dashed",
+            title: Text("Nothing here yet"),
+        )
+        .card()
+    }
+}
+
+// MARK: - Previews
+
+#Preview {
+    NavigationStack {
+        {{Name}}View()
+    }
+}
+
+#Preview("Large type") {
+    NavigationStack {
+        {{Name}}View()
+    }
+    .dynamicTypeSize(.accessibility3)
+}

@@ -1,5 +1,5 @@
 # Single entry point for verification. `make check` is the gate.
-.PHONY: help doctor sim skills format format-check lint build test unit quick paywall-liquid check clean
+.PHONY: help doctor sim skills format format-check lint strings build test unit quick shots feature paywall-liquid check clean
 
 PROJECT  := Scaffold.xcodeproj
 SCHEME   := Scaffold
@@ -26,6 +26,12 @@ CI_XCODE := $(shell sed -nE "s/^ *XCODE_VERSION: '([^']+)'.*/\1/p" .github/workf
 PACKAGES_DIR ?=
 XCODEBUILD   := xcodebuild $(if $(PACKAGES_DIR),-clonedSourcePackagesDirPath '$(PACKAGES_DIR)')
 
+# A test identifier that narrows `unit`, e.g. ONLY=ScaffoldTests/HomeViewModelTests. Empty runs
+# every unit test.
+ONLY ?=
+
+SHOTS_DIR := .shots
+
 SKILLS_CLI   := DISABLE_TELEMETRY=1 npx -y skills@1.10.1
 APPLE_SKILLS := swiftui-specialist swiftui-whats-new-27 xctrace
 
@@ -40,6 +46,10 @@ doctor: ## Assert pinned tools are installed; warn when Xcode differs from CI
 	@mise install --dry-run-code >/dev/null 2>&1 || { echo "error: pinned tools are missing or stale. Run: mise install"; exit 1; }
 	@xcode="$$(xcodebuild -version | sed -n 's/^Xcode //p')"; \
 		[ "$$xcode" = "$(CI_XCODE)" ] || echo "warning: Xcode is $$xcode but CI pins $(CI_XCODE) (.github/workflows/ci.yml)."
+	@# Secrets.xcconfig is included last, so a key it repeats overrides Shared.xcconfig even when
+	@# blank. Only key names are matched; no value is printed.
+	@! grep -qE '^[[:space:]]*(DEVELOPMENT_TEAM|APP_BUNDLE_ID|API_BASE_URL|APP_GROUP_ID|POSTHOG_HOST)[[:space:]]*=' Config/Secrets.xcconfig 2>/dev/null \
+		|| echo "warning: Config/Secrets.xcconfig sets a key that belongs in Config/Shared.xcconfig, overriding it. See docs/configuration.md."
 
 # XCUITest launches intermittently fail preflight with "Busy" when the simulator is
 # still starting. Booting and waiting first makes runs deterministic.
@@ -69,8 +79,11 @@ format: ## Rewrite sources in place
 format-check: ## Fail if sources are unformatted
 	@$(TOOL) swiftformat . --lint
 
-lint: ## Fail on lint violations
+lint: strings ## Fail on lint violations and string catalog gaps
 	@$(TOOL) swiftlint lint --strict
+
+strings: ## Fail when a string catalog has an untranslated, stale or missing key
+	@./scripts/check-strings.py
 
 # Release, because `test` already compiles Debug and Release-only code (the `#else` side of
 # `#if DEBUG`, the production build environment) is otherwise first compiled by the
@@ -79,7 +92,7 @@ build: ## Build the Release configuration for the simulator
 	@$(REQUIRE_SIM)
 	@set -o pipefail && $(XCODEBUILD) build \
 		-project $(PROJECT) -scheme $(SCHEME) -configuration Release \
-		-destination '$(DEST)' | $(TOOL) xcbeautify
+		-destination '$(DEST)' -showBuildTimingSummary | $(TOOL) xcbeautify
 
 test: sim ## Run the full test plan
 	@rm -rf TestResults.xcresult
@@ -89,13 +102,30 @@ test: sim ## Run the full test plan
 		-enableCodeCoverage YES \
 		-resultBundlePath TestResults.xcresult | $(TOOL) xcbeautify
 
-unit: sim ## Run unit tests only, skipping UI tests
+unit: sim ## Run unit tests only; ONLY=<Target/Suite> narrows them
 	@set -o pipefail && $(XCODEBUILD) test \
 		-project $(PROJECT) -scheme $(SCHEME) \
 		-testPlan $(TESTPLAN) -destination '$(DEST)' \
-		-only-testing:$(SCHEME)Tests | $(TOOL) xcbeautify
+		-only-testing:'$(or $(ONLY),$(SCHEME)Tests)' | $(TOOL) xcbeautify
 
 quick: format-check lint unit ## Fast inner loop: format, lint, unit tests
+
+# For review, not a gate: ScreenshotTests skips itself unless SCREENSHOTS reaches the runner,
+# which xcodebuild does for TEST_RUNNER_SCREENSHOTS with the prefix stripped.
+shots: sim ## Screenshot onboarding, Home and Settings at default and largest text into .shots/
+	@rm -rf Shots.xcresult "$(SHOTS_DIR)"
+	@set -o pipefail && TEST_RUNNER_SCREENSHOTS=1 $(XCODEBUILD) test \
+		-project $(PROJECT) -scheme $(SCHEME) \
+		-testPlan $(TESTPLAN) -destination '$(DEST)' \
+		-only-testing:$(SCHEME)UITests/ScreenshotTests \
+		-resultBundlePath Shots.xcresult | $(TOOL) xcbeautify
+	@mkdir -p "$(SHOTS_DIR)"
+	@xcrun xcresulttool export attachments --path Shots.xcresult --output-path "$(SHOTS_DIR)"
+	@echo "Screenshots in $(SHOTS_DIR)/"
+
+feature: ## Generate a feature: make feature NAME=Journal [LAYERS=presentation,domain,data]
+	@[ -n "$(NAME)" ] || { echo "usage: make feature NAME=Journal [LAYERS=presentation,domain,data]"; exit 1; }
+	@./scripts/new-feature.py '$(NAME)' $(if $(LAYERS),--layers '$(LAYERS)')
 
 paywall-liquid: ## Print the localized Liquid blocks to paste into the paywall editor
 	@./scripts/paywall-liquid.py
@@ -103,4 +133,4 @@ paywall-liquid: ## Print the localized Liquid blocks to paste into the paywall e
 check: doctor format-check lint build test ## The gate
 
 clean: ## Remove build artefacts
-	@rm -rf TestResults.xcresult
+	@rm -rf TestResults.xcresult Shots.xcresult $(SHOTS_DIR)

@@ -20,10 +20,13 @@ extension CrashReporter {
     ///
     /// View models catch errors to render them, and a caught error is invisible to the
     /// crash reporter unless something forwards it. This is that something. Cancellation
-    /// is skipped because a user leaving a screen mid-request is not a defect.
+    /// is skipped because a user leaving a screen mid-request is not a defect. A device with
+    /// no connection is logged but not captured: every foreground on a train would otherwise
+    /// file an issue, and the quota goes on noise nobody can fix.
     func report(_ error: Error, context: String) {
         guard !error.isCancellation else { return }
         Log.app.error("\(context, privacy: .public): \(error.localizedDescription, privacy: .public)")
+        guard !error.isOffline else { return }
         capture(error, context: context)
     }
 }
@@ -39,6 +42,25 @@ extension Error {
             return true
         }
         return false
+    }
+
+    /// The device has no usable connection: the failure is the network's, not the app's.
+    /// A timeout is deliberately not in the list, because a slow or hung server is worth
+    /// knowing about.
+    var isOffline: Bool {
+        guard let urlError = self as? URLError else { return false }
+        switch urlError.code {
+        case .notConnectedToInternet,
+             .networkConnectionLost,
+             .dataNotAllowed,
+             .internationalRoamingOff,
+             .cannotFindHost,
+             .cannotConnectToHost,
+             .dnsLookupFailed:
+            return true
+        default:
+            return false
+        }
     }
 }
 

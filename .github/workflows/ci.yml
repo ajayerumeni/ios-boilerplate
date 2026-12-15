@@ -76,6 +76,32 @@ jobs:
         env:
           PACKAGES_DIR: ${{ runner.temp }}/SourcePackages
 
+      # The rename script and the feature generator run when someone starts an app or a
+      # screen, long after a change could have broken them. Run both on a scratch worktree of
+      # this commit and compile the result, app and test targets, so a template that rots
+      # fails here.
+      - name: Rename, generate a feature and build it
+        env:
+          PACKAGES_DIR: ${{ runner.temp }}/SourcePackages
+          SCRATCH: ${{ runner.temp }}/template-check
+          DERIVED_DATA: ${{ runner.temp }}/TemplateCheckDerivedData
+        run: |
+          set -euo pipefail
+          swiftformat="$(mise which swiftformat)"
+          swiftlint="$(mise which swiftlint)"
+          xcbeautify="$(mise which xcbeautify)"
+          git worktree add --detach "$SCRATCH" HEAD
+          cd "$SCRATCH"
+          ./scripts/rename-project.py TemplateCheck --yes
+          ./scripts/new-feature.py SampleFeature
+          "$swiftformat" . --lint
+          "$swiftlint" lint --strict
+          xcodebuild build-for-testing \
+            -project TemplateCheck.xcodeproj -scheme TemplateCheck \
+            -destination 'generic/platform=iOS Simulator' \
+            -clonedSourcePackagesDirPath "$PACKAGES_DIR" \
+            -derivedDataPath "$DERIVED_DATA" | "$xcbeautify"
+
       - name: Upload test results
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ failure() }}

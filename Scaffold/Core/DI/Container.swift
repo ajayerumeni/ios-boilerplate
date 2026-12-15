@@ -41,6 +41,14 @@ extension Container {
         Factory(self) { self.appEnvironment().purchaseClient }
     }
 
+    var notificationScheduler: Factory<any NotificationScheduling> {
+        Factory(self) { self.appEnvironment().notificationScheduler }
+    }
+
+    var appRouter: Factory<AppRouter> {
+        Factory(self) { AppRouter() }
+    }
+
     var reviewPrompter: Factory<ReviewPrompter> {
         Factory(self) { ReviewPrompter(store: self.keyValueStore()) }
     }

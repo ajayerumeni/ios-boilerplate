@@ -1,0 +1,120 @@
+//
+//  {{Name}}View.swift
+//  {{App}}
+//
+
+import SwiftUI
+
+/// Built the way `HomeView` is: a thin parent that composes sections, each section its own
+/// `View` with narrow inputs, and every value read off `\.theme`.
+struct {{Name}}View: View {
+    @Environment(\.theme) private var theme
+    @State private var viewModel: {{Name}}ViewModel
+
+    init(viewModel: {{Name}}ViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        ScrollView {
+            {{Name}}StateView(state: viewModel.state) {
+                await viewModel.load()
+            }
+            .frame(maxWidth: theme.layout.readableWidth, alignment: .leading)
+            .padding(theme.spacing.xl)
+            .frame(maxWidth: .infinity)
+            // On the content, not the `ScrollView`: a `ScrollView` made a container is filed
+            // under `scrollViews`, and UI tests look for the screen in `otherElements`.
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("{{Name}}View")
+        }
+        .background(theme.color.background)
+        .scrollBounceBehavior(.basedOnSize)
+        .navigationTitle("{{Title}}")
+        .task { await viewModel.load() }
+    }
+}
+
+// MARK: - Sections
+
+/// Renders one state. A separate `View` rather than a computed property, so it forms its own
+/// invalidation boundary and takes only the state it reads.
+private struct {{Name}}StateView: View {
+    let state: {{Name}}ViewState
+    let retry: () async -> Void
+
+    var body: some View {
+        switch state {
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+        case let .loaded(title):
+            {{Name}}Card(title: title)
+        case let .failed(error):
+            StatusMessage(
+                systemImage: "exclamationmark.triangle",
+                title: Text("Couldn't load"),
+                message: Text(verbatim: error.message),
+                isError: true,
+            ) {
+                AsyncButton("Try again", action: retry)
+                    .buttonStyle(.primary)
+                    .accessibilityIdentifier("{{name}}RetryButton")
+            }
+            .card()
+        }
+    }
+}
+
+private struct {{Name}}Card: View {
+    @Environment(\.theme) private var theme
+
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(theme.font.body)
+            .foregroundStyle(theme.color.textPrimary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .card()
+            .accessibilityIdentifier("{{name}}TitleLabel")
+    }
+}
+
+// MARK: - Previews
+
+#Preview("Loaded") {
+    NavigationStack {
+        {{Name}}View(viewModel: .preview(state: .loaded(title: "Sample")))
+    }
+}
+
+#Preview("Loaded — dark") {
+    NavigationStack {
+        {{Name}}View(viewModel: .preview(state: .loaded(title: "Sample")))
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Loaded — large type") {
+    NavigationStack {
+        {{Name}}View(viewModel: .preview(state: .loaded(title: "Sample")))
+    }
+    .dynamicTypeSize(.accessibility3)
+}
+
+#Preview("Loading") {
+    NavigationStack {
+        {{Name}}View(viewModel: .preview(state: .loading))
+    }
+}
+
+#Preview("Error") {
+    NavigationStack {
+        {{Name}}View(
+            viewModel: .preview(
+                state: .failed(PresentableError(message: "The Internet connection appears to be offline.")),
+            ),
+        )
+    }
+}

@@ -79,6 +79,15 @@ model and use case tests before it earns a UI test.
 
 A PR does not weaken a lint rule, hook, ruleset or invariant test to get green.
 
+`make feature NAME=<Name>` generates a feature folder and its tests from
+`scripts/templates/feature/`. A change to the layout or conventions it encodes updates
+those templates in the same PR; CI renames a scratch copy of the template, generates a
+feature in it and builds the result, so a template that drifts fails there.
+
+A PR that changes a screen includes `make shots` output for it: the screenshots of
+onboarding, Home and Settings at the default and largest text sizes, from `.shots/`. They
+are for the reviewer; nothing compares pixels.
+
 ## Localizable.xcstrings
 
 The string catalog syncs from source when you build in Xcode, not from `make build` —

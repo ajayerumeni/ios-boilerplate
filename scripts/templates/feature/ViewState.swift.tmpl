@@ -1,0 +1,17 @@
+//
+//  {{Name}}ViewState.swift
+//  {{App}}
+//
+
+import Foundation
+
+/// What the {{Title}} screen is showing.
+///
+/// `Equatable` is load-bearing: the `@Observable` setter skips invalidating observing views
+/// when the new value equals the current one, but only when it can compare them. That is
+/// also why a failure carries `PresentableError` rather than `Error`.
+enum {{Name}}ViewState: Equatable {
+    case loading
+    case loaded(title: String)
+    case failed(PresentableError)
+}

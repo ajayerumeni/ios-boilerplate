@@ -4,6 +4,10 @@
     "allow": [
       "Bash(make quick)",
       "Bash(make unit)",
+      "Bash(make unit ONLY=*)",
+      "Bash(make strings)",
+      "Bash(make shots)",
+      "Bash(make feature NAME=*)",
       "Bash(make lint)",
       "Bash(make format)",
       "Bash(make format-check)",

@@ -15,6 +15,9 @@ pre-commit:
     lint:
       glob: "*.swift"
       run: swiftlint lint --strict {staged_files}
+    strings:
+      glob: "*.xcstrings"
+      run: ./scripts/check-strings.py {staged_files}
 
 commit-msg:
   commands:
@@ -52,5 +55,7 @@ pre-push:
           echo "Create a branch, or set SKIP_BRANCH_PROTECTION=1 to override."
           exit 1
         fi
+    # Unit tests only: the UI tests take minutes and make pushing slow enough to bypass.
+    # CI's `make check` runs the full plan on every pull request.
     test:
-      run: make test
+      run: make unit

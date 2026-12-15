@@ -116,6 +116,41 @@ custom_rules:
       - '/Core/Configuration/AppConfig\.swift$'
     message: Only `AppEnvironment` decides on a vendor key; take the client it selects instead.
     severity: error
+  # The two SwiftUI defects generated code makes most, from AGENTS.md. Scoped to the folders
+  # views live in; Theme.swift is where the literals are defined, and tests are exempt.
+  theme_literal:
+    name: Theme literal
+    regex: '\.(padding|spacing|cornerRadius|frame|offset|shadow|blur)\([^)\n]*?\b(?<![.\w])-?\d+(\.\d+)?\b|\b(spacing|cornerRadius|lineSpacing|radius)[ \t]*:[ \t]*-?\d+(\.\d+)?\b|\.font\([ \t]*\.(largeTitle|title|title2|title3|headline|subheadline|body|callout|footnote|caption|caption2|system)\b|\bFont\.system\(|\bColor\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black|primary|secondary)\b|\bColor\([ \t]*(red|white|hue)[ \t]*:|\.(foregroundStyle|foregroundColor|background|tint|fill|stroke)\([ \t]*\.(red|orange|yellow|green|mint|teal|cyan|blue|indigo|purple|pink|brown|white|gray|black)\b'
+    included:
+      - '/(Features|App|Shared/UI)/'
+    excluded:
+      - 'Tests/'
+      - '/Shared/UI/DesignSystem/Theme\.swift$'
+    excluded_match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+      - doccomment
+      - doccomment.field
+      - string
+    message: Read spacing, radius, font and colour off `@Environment(\.theme)`; a literal stops following the theme.
+    severity: error
+  section_computed_view:
+    name: Section as computed property
+    regex: '\bvar[ \t]+(?!body\b)\w+[ \t]*:[ \t]*some[ \t]+View\b'
+    included:
+      - '/(Features|App|Shared/UI)/'
+    excluded:
+      - 'Tests/'
+    excluded_match_kinds:
+      - comment
+      - comment.mark
+      - comment.url
+      - doccomment
+      - doccomment.field
+      - string
+    message: Make the section its own `View` struct taking only what it reads; a computed property shares the parent's invalidation.
+    severity: error
   closed_enum_raw_value:
     name: Closed enum from raw value
     regex: '(\b(AnalyticsEvent\.Name|AnalyticsScreen|FeatureFlag|PaywallPlacement)(\.init)?|:[ \t]*(AnalyticsEvent\.Name|AnalyticsScreen|FeatureFlag|PaywallPlacement)\??[ \t]*=[ \t]*\.init)[ \t]*\([ \t]*rawValue[ \t]*:'

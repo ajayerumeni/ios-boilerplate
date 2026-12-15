@@ -69,6 +69,36 @@ and clone, in order. Nothing here is needed to build, test or run the app.
 - **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
 - **asc:** manages TestFlight, metadata, signing and App Store submissions.
 
+## Make targets for agent work
+
+`make help` lists every target. These are the ones an agent reaches for between edits:
+
+- `make unit ONLY=ScaffoldTests/HomeViewModelTests` runs one suite (`<target>/<type name>`)
+  in seconds. `make quick` is still the check after each change.
+- `make feature NAME=Journal` writes `Features/Journal/` with a view, view model, view state,
+  model, repository protocol and implementation, and their tests, all following AGENTS.md.
+  `LAYERS=domain,data` limits it to those layers. It prints what it leaves to you: the
+  container registration, the `AnalyticsScreen` case and the route.
+- `make shots` screenshots first-run onboarding, Home and Settings at the default and the
+  largest accessibility text size into `.shots/`, for the agent to read. `APPEARANCE=dark`
+  takes them in dark mode. They are for review; nothing compares pixels.
+- `make strings` fails when the string catalog has an untranslated or stale key. `make lint`
+  runs it too.
+
+The project's `verify` skill (`.claude/skills/verify/`) runs these before a commit and checks
+the rules SwiftLint cannot see.
+
+## Parallel work
+
+- **One feature per session, each in its own worktree.** Start it with `claude -w <name>`,
+  which checks out a branch under `.claude/worktrees/<name>`. Run `make skills` once in the new
+  worktree: restored skills are gitignored, so it starts without them.
+- **One simulator.** Every checkout tests on the same `iPhone 17`, so two sessions running
+  `make unit`, `make test` or `make shots` at once install over each other. Let one finish
+  first; formatting, linting and editing run in parallel safely.
+- **Review before merging.** Run `/code-review` on the branch in a fresh session, then
+  `make check`, before it merges.
+
 ## Keeping a session vendor-silent
 
 The app contacts no vendor without `Config/Secrets.xcconfig`. The agent's MCP servers are a

@@ -11,15 +11,17 @@ import SwiftUI
 struct HomeView: View {
     @Environment(\.theme) private var theme
     @State private var viewModel: HomeViewModel
+    private let onOpenSettings: () -> Void
 
-    init(viewModel: HomeViewModel) {
+    init(viewModel: HomeViewModel, onOpenSettings: @escaping () -> Void = {}) {
         _viewModel = State(initialValue: viewModel)
+        self.onOpenSettings = onOpenSettings
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: theme.spacing.lg) {
-                HomeHeader()
+                HomeHeader(onOpenSettings: onOpenSettings)
 
                 HomeStateView(state: viewModel.state)
 
@@ -29,7 +31,9 @@ struct HomeView: View {
                 .buttonStyle(.primary)
                 .accessibilityIdentifier("refreshButton")
             }
+            .frame(maxWidth: theme.layout.readableWidth, alignment: .leading)
             .padding(theme.spacing.xl)
+            .frame(maxWidth: .infinity)
             // The container lives on the content, not on the `ScrollView`: making a
             // `ScrollView` an accessibility container files it under `scrollViews` rather
             // than `otherElements`, and the UI test looks for it in the latter.
@@ -49,13 +53,23 @@ struct HomeView: View {
 
 private struct HomeHeader: View {
     @Environment(\.theme) private var theme
+    let onOpenSettings: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: theme.spacing.sm) {
-            Text("Home")
-                .font(theme.font.screenTitle)
-                .foregroundStyle(theme.color.textPrimary)
-                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Text("Home")
+                    .font(theme.font.screenTitle)
+                    .foregroundStyle(theme.color.textPrimary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button("Settings", systemImage: "gearshape", action: onOpenSettings)
+                    .labelStyle(.iconOnly)
+                    .font(theme.font.sectionTitle)
+                    .foregroundStyle(theme.color.textSecondary)
+                    .frame(minWidth: theme.layout.minimumHitTarget, minHeight: theme.layout.minimumHitTarget)
+                    .accessibilityIdentifier("settingsButton")
+            }
 
             Text(
                 "A worked example of the data layer: one repository that falls back to its cache, rendered through one state enum.",
@@ -74,30 +88,33 @@ private struct HomeStateView: View {
     var body: some View {
         switch state {
         case .empty:
-            HomeMessage(
-                icon: "person.crop.circle.dashed",
-                title: "Nothing loaded yet",
+            StatusMessage(
+                systemImage: "person.crop.circle.dashed",
+                title: Text("Nothing loaded yet"),
                 message: Text("Tap Refresh to pull the sample user through the stack."),
             )
+            .card()
         case .loading:
             HomeUserCardPlaceholder()
         case let .data(userEmailTitle):
             if let userEmailTitle {
                 HomeUserCard(email: userEmailTitle)
             } else {
-                HomeMessage(
-                    icon: "person.crop.circle.badge.questionmark",
-                    title: "No user",
+                StatusMessage(
+                    systemImage: "person.crop.circle.badge.questionmark",
+                    title: Text("No user"),
                     message: Text("The request succeeded but came back without one."),
                 )
+                .card()
             }
         case let .failed(error):
-            HomeMessage(
-                icon: "exclamationmark.triangle",
-                title: "Couldn't load",
+            StatusMessage(
+                systemImage: "exclamationmark.triangle",
+                title: Text("Couldn't load"),
                 message: Text(verbatim: error.message),
                 isError: true,
             )
+            .card()
         }
     }
 }
@@ -150,38 +167,6 @@ private struct HomeUserCardPlaceholder: View {
     }
 }
 
-/// Every state that is not the data: empty, no user, failed. One view because they differ
-/// only in what they say, and giving each its own layout is how three states drift into
-/// three slightly different screens.
-private struct HomeMessage: View {
-    @Environment(\.theme) private var theme
-
-    let icon: String
-    let title: LocalizedStringKey
-    /// A `Text` rather than a `String`: fixed copy goes through the string catalog while a
-    /// runtime error message stays verbatim, and `Text(someString)` would skip localization.
-    let message: Text
-    var isError = false
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: theme.spacing.sm) {
-            Image(systemName: icon)
-                .font(theme.font.sectionTitle)
-                .foregroundStyle(isError ? theme.color.danger : theme.color.textSecondary)
-
-            Text(title)
-                .font(theme.font.sectionTitle)
-                .foregroundStyle(theme.color.textPrimary)
-
-            message
-                .font(theme.font.caption)
-                .foregroundStyle(theme.color.textSecondary)
-        }
-        .card()
-        .accessibilityElement(children: .combine)
-    }
-}
-
 // MARK: - Previews
 
 #Preview("Data") {
@@ -207,6 +192,13 @@ private struct HomeMessage: View {
     NavigationStack {
         HomeView(viewModel: .preview(state: .empty))
     }
+}
+
+#Preview("Empty — large type") {
+    NavigationStack {
+        HomeView(viewModel: .preview(state: .empty))
+    }
+    .dynamicTypeSize(.accessibility3)
 }
 
 #Preview("Error") {

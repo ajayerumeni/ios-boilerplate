@@ -1,0 +1,50 @@
+//
+//  {{Name}}RepositoryTests.swift
+//  {{App}}Tests
+//
+
+import Foundation
+import Testing
+@testable import {{App}}
+
+/// The repository's one decision: what a failed refresh shows. Driven through a real
+/// `HTTPClient` against `StubURLProtocol`, so the request and the cache are the shipping code.
+@Suite(.timeLimit(.minutes(1)))
+struct {{Name}}RepositoryTests {
+    @Test func `with no backend it serves the sample and caches it`() async throws {
+        let store = InMemoryStore()
+
+        let value = try await API{{Name}}Repository(http: nil, store: store).get{{Name}}()
+
+        #expect(store.value(forKey: .lastKnown{{Name}}) == value)
+    }
+
+    @Test func `a failed read falls back to the cache`() async throws {
+        let store = InMemoryStore()
+        store.set({{Name}}(title: "Cached"), forKey: .lastKnown{{Name}})
+
+        let value = try await Self.repository(store: store, host: "status-500.test").get{{Name}}()
+
+        #expect(value == {{Name}}(title: "Cached"))
+    }
+
+    @Test func `a failed read with nothing cached throws`() async throws {
+        let repository = try Self.repository(store: InMemoryStore(), host: "status-500.test")
+
+        await #expect(throws: HTTPError.status(500)) {
+            try await repository.get{{Name}}()
+        }
+    }
+
+    private static func repository(
+        store: any KeyValueStore,
+        host: String,
+    ) throws -> API{{Name}}Repository {
+        let http = try HTTPClient(
+            baseURL: #require(URL(string: "https://\(host)")),
+            userAgent: "Test/1.0",
+            session: StubURLProtocol.session(),
+        )
+        return API{{Name}}Repository(http: http, store: store)
+    }
+}

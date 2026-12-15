@@ -1,0 +1,73 @@
+//
+//  {{Name}}ViewModelTests.swift
+//  {{App}}Tests
+//
+
+import Foundation
+import Testing
+@testable import {{App}}
+
+@Suite(.timeLimit(.minutes(1)))
+@MainActor
+struct {{Name}}ViewModelTests {
+    @Test func `starts loading`() {
+        let repository = Fake{{Name}}Repository(result: .success({{Name}}(title: "A")))
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+
+        #expect(viewModel.state == .loading)
+    }
+
+    @Test func `load publishes what the repository returns`() async {
+        let repository = Fake{{Name}}Repository(result: .success({{Name}}(title: "Loaded")))
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded(title: "Loaded"))
+    }
+
+    @Test func `load publishes and reports errors`() async {
+        let crashReporter = SpyCrashReporter()
+        let repository = Fake{{Name}}Repository(result: .failure(LoadFailure()))
+        let viewModel = {{Name}}ViewModel(
+            {{name}}Repository: repository,
+            crashReporter: crashReporter,
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .failed(PresentableError(message: LoadFailure.message)))
+        #expect(crashReporter.captured.map(\.context) == ["{{Name}}.load"])
+    }
+
+    /// Leaving the screen mid-load cancels the read; that is not a failure to show or report.
+    @Test func `a cancelled load keeps what was showing and reports nothing`() async {
+        let crashReporter = SpyCrashReporter()
+        let repository = Fake{{Name}}Repository(result: .failure(CancellationError()))
+        let viewModel = {{Name}}ViewModel(
+            {{name}}Repository: repository,
+            crashReporter: crashReporter,
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .loading)
+        #expect(crashReporter.captured.isEmpty)
+    }
+}
+
+private struct Fake{{Name}}Repository: {{Name}}Repository {
+    let result: Result<{{Name}}, any Error>
+
+    func get{{Name}}() async throws -> {{Name}} {
+        try result.get()
+    }
+}
+
+private struct LoadFailure: LocalizedError {
+    static let message = "Failed"
+
+    var errorDescription: String? {
+        Self.message
+    }
+}

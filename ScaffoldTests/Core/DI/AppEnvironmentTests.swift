@@ -21,7 +21,11 @@ struct AppEnvironmentTests {
     /// Reflects over the stored properties so a client added later is covered without
     /// editing this test. Only the properties named here are exempt.
     @Test func `no keys holds only no-op vendor clients`() {
-        let notVendorClients: Set = ["config", "keyValueStore", "httpClient", "isPurchasingConfigured"]
+        // The notification scheduler is a system service, not a vendor: a clone with no keys
+        // still schedules reminders. `DISABLE_INTEGRATIONS` is what swaps it, pinned below.
+        let notVendorClients: Set = [
+            "config", "keyValueStore", "httpClient", "isPurchasingConfigured", "notificationScheduler",
+        ]
         let environment = AppEnvironment(config: Self.unconfigured)
 
         let clients = Mirror(reflecting: environment).children.filter { !notVendorClients.contains($0.label ?? "") }
@@ -62,6 +66,21 @@ struct AppEnvironmentTests {
         #expect(disabled.superwallAPIKey == nil)
         #expect(disabled.sentryDSN == nil)
         #expect(disabled.postHogAPIKey == nil)
+    }
+
+    /// A test run must never reach the system notification prompt.
+    @Test func `DISABLE_INTEGRATIONS selects the no-op notification scheduler`() {
+        let enabled = AppEnvironment(config: Self.unconfigured)
+        let disabled = AppEnvironment(config: AppConfig(
+            superwallAPIKey: nil,
+            sentryDSN: nil,
+            postHogAPIKey: nil,
+            areIntegrationsDisabled: true,
+        ))
+
+        #expect(enabled.notificationScheduler is UserNotificationScheduler)
+        #expect(disabled.notificationScheduler is NoOpNotificationScheduler)
+        #expect(AppConfig(processEnvironment: ["DISABLE_INTEGRATIONS": "1"]).areIntegrationsDisabled)
     }
 
     /// An unset xcconfig variable reaches Info.plist as `""`, not as a missing key.

@@ -34,6 +34,9 @@ nonisolated struct AppConfig: Sendable {
     let supportEmail: String?
     /// The numeric App Store ID, for the write-a-review link. Known once the app record exists.
     let appStoreID: String?
+    /// `DISABLE_INTEGRATIONS=1`: besides clearing the vendor keys, system services that
+    /// would show a prompt (notifications) resolve to their no-op.
+    let areIntegrationsDisabled: Bool
 
     static let postHogDefaultHost = "https://eu.i.posthog.com"
 
@@ -57,6 +60,7 @@ nonisolated struct AppConfig: Sendable {
             termsOfUseURL: Self.value(for: .termsOfUseURL, in: bundle).flatMap(URL.init(string:)),
             supportEmail: Self.value(for: .supportEmail, in: bundle),
             appStoreID: Self.value(for: .appStoreID, in: bundle),
+            areIntegrationsDisabled: integrationsDisabled,
         )
     }
 
@@ -71,6 +75,7 @@ nonisolated struct AppConfig: Sendable {
         termsOfUseURL: URL? = nil,
         supportEmail: String? = nil,
         appStoreID: String? = nil,
+        areIntegrationsDisabled: Bool = false,
     ) {
         self.apiBaseURL = apiBaseURL
         self.superwallAPIKey = superwallAPIKey
@@ -82,6 +87,7 @@ nonisolated struct AppConfig: Sendable {
         self.termsOfUseURL = termsOfUseURL
         self.supportEmail = supportEmail
         self.appStoreID = appStoreID
+        self.areIntegrationsDisabled = areIntegrationsDisabled
     }
 
     /// Info.plist keys populated from xcconfig. Adding a case here means adding the

@@ -48,11 +48,11 @@ struct SuperwallPurchaseClientTests {
     }
 
     /// A build with a Superwall key boots the SDK in the test host, so this only runs
-    /// where `start()` has not been called.
+    /// where `start(installID:)` has not been called.
     @Test(.enabled(if: !Superwall.isInitialized))
     func `a read before start fails rather than reporting not subscribed`() async {
         await #expect(throws: (any Error).self) {
-            try await SuperwallPurchaseClient(apiKey: "pk_x").entitlement()
+            try await SuperwallPurchaseClient(apiKey: "pk_x", analytics: NoOpAnalyticsClient()).entitlement()
         }
     }
 

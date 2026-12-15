@@ -1,0 +1,48 @@
+//
+//  API{{Name}}Repository.swift
+//  {{App}}
+//
+
+import Foundation
+
+/// Fetches `{{Name}}` from your API and keeps the last good answer for when a refresh fails.
+///
+/// With no `API_BASE_URL` it serves a sample instead, so a clone with no backend runs and
+/// contacts nobody, the rule `APIUserRepository` follows.
+final nonisolated class API{{Name}}Repository: {{Name}}Repository {
+    private let http: HTTPClient?
+    private let store: any KeyValueStore
+
+    init(http: HTTPClient?, store: any KeyValueStore) {
+        self.http = http
+        self.store = store
+    }
+
+    /// Remote first, cache on success, the cache on failure.
+    ///
+    /// Falling back is right for data that is harmless when stale. Anything that grants
+    /// access must fail closed instead, the way `PaywallGate` does.
+    func get{{Name}}() async throws -> {{Name}} {
+        do {
+            let value = try await fetch()
+            store.set(value, forKey: .lastKnown{{Name}})
+            return value
+        } catch {
+            guard let cached = store.value(forKey: .lastKnown{{Name}}) else { throw error }
+            return cached
+        }
+    }
+
+    private func fetch() async throws -> {{Name}} {
+        guard let http else {
+            return {{Name}}(title: "Sample")
+        }
+        return try await http.get("{{path}}")
+    }
+}
+
+nonisolated extension StorageKey where Value == {{Name}} {
+    static var lastKnown{{Name}}: StorageKey<{{Name}}> {
+        .init("lastKnown{{Name}}")
+    }
+}

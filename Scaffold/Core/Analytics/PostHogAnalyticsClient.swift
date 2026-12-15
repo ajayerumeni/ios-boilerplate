@@ -21,8 +21,8 @@ final nonisolated class PostHogAnalyticsClient: AnalyticsClient, FeatureFlagClie
     // MARK: AnalyticsClient
 
     /// Calls made before this are ignored by the SDK, and flag reads answer the default.
-    func start() {
-        PostHogSDK.shared.setup(makeConfig())
+    func start(installID: UUID) {
+        PostHogSDK.shared.setup(makeConfig(installID: installID))
         PostHogSDK.shared.register(["environment": environment.name])
     }
 
@@ -38,6 +38,12 @@ final nonisolated class PostHogAnalyticsClient: AnalyticsClient, FeatureFlagClie
         PostHogSDK.shared.screen(screen.rawValue)
     }
 
+    /// Super properties persist across launches until `reset()`, and are dropped while
+    /// collection is off.
+    func register(_ properties: [String: String]) {
+        PostHogSDK.shared.register(properties)
+    }
+
     func reset() {
         PostHogSDK.shared.reset()
     }
@@ -50,8 +56,10 @@ final nonisolated class PostHogAnalyticsClient: AnalyticsClient, FeatureFlagClie
         }
     }
 
+    /// The SDK answers an empty string before `start(installID:)`, which is no identifier.
     var distinctID: String? {
-        PostHogSDK.shared.getDistinctId()
+        let distinctID = PostHogSDK.shared.getDistinctId()
+        return distinctID.isEmpty ? nil : distinctID
     }
 
     // MARK: FeatureFlagClient
@@ -64,9 +72,14 @@ final nonisolated class PostHogAnalyticsClient: AnalyticsClient, FeatureFlagClie
 
     // MARK: Setup
 
-    private func makeConfig() -> PostHogConfig {
+    private func makeConfig(installID: UUID) -> PostHogConfig {
         let config = PostHogConfig(projectToken: projectToken, host: host)
         config.debug = environment == .development
+
+        // The anonymous id is the install id, the one Superwall identifies with too, so a
+        // paywall event and a purchase land on the same person. The SDK applies this only on
+        // a fresh install: an install that already has an anonymous id keeps it.
+        config.bootstrap = PostHogBootstrapConfig(anonymousId: installID.uuidString)
 
         // A billing decision, so explicit: events are billed per event and anonymous ones
         // cost less, which holds until `identify` creates a person profile.

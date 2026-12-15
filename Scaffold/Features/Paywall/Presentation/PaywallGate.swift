@@ -102,50 +102,48 @@ private struct PaywallGateStateView<Content: View>: View {
 /// The floor of the gate: shown beneath the paywall and after it is dismissed. For a hard
 /// paywall there is nothing below this.
 private struct PaywallUpsellView: View {
-    @Environment(\.theme) private var theme
-
     let isPaywallAvailable: Bool
     let showPaywall: () -> Void
     let restore: () async -> Void
 
     var body: some View {
         PaywallGateScreen(accessibilityIdentifier: "paywallUpsell") {
-            Image(systemName: "lock.fill")
-                .font(theme.font.screenTitle)
-                .foregroundStyle(theme.color.accent)
-
-            Text("Premium feature")
-                .font(theme.font.sectionTitle)
-                .foregroundStyle(theme.color.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-
-            if isPaywallAvailable {
-                Text("Subscribe to unlock this.")
-                    .font(theme.font.body)
-                    .foregroundStyle(theme.color.textSecondary)
-
-                VStack(spacing: theme.spacing.sm) {
-                    Button("See plans", action: showPaywall)
-                        .buttonStyle(.primary)
-                        .accessibilityIdentifier("seePlansButton")
-
-                    AsyncButton("Restore purchases") {
-                        await restore()
-                    }
-                    .buttonStyle(.secondary)
-                    .accessibilityIdentifier("restorePurchasesButton")
-                }
-                .padding(.top, theme.spacing.sm)
-            } else {
+            StatusMessage(
+                systemImage: "lock.fill",
+                title: Text("Premium feature"),
                 // The unconfigured clone. Premium stays locked — an absent key must never
                 // read as "everyone is a subscriber" — but the developer looking at this is
                 // usually the one who has to fix it, so say what is missing. The key goes in
                 // `Config/Secrets.xcconfig`; see `docs/configuration.md`.
-                Text("Purchases aren't available in this build.")
-                    .font(theme.font.body)
-                    .foregroundStyle(theme.color.textSecondary)
-                    .multilineTextAlignment(.center)
+                message: isPaywallAvailable
+                    ? Text("Subscribe to unlock this.")
+                    : Text("Purchases aren't available in this build."),
+            ) {
+                if isPaywallAvailable {
+                    PaywallUpsellActions(showPaywall: showPaywall, restore: restore)
+                }
             }
+        }
+    }
+}
+
+private struct PaywallUpsellActions: View {
+    @Environment(\.theme) private var theme
+
+    let showPaywall: () -> Void
+    let restore: () async -> Void
+
+    var body: some View {
+        VStack(spacing: theme.spacing.sm) {
+            Button("See plans", action: showPaywall)
+                .buttonStyle(.primary)
+                .accessibilityIdentifier("seePlansButton")
+
+            AsyncButton("Restore purchases") {
+                await restore()
+            }
+            .buttonStyle(.secondary)
+            .accessibilityIdentifier("restorePurchasesButton")
         }
     }
 }
@@ -153,34 +151,23 @@ private struct PaywallUpsellView: View {
 /// Shown when the entitlement read failed. Never renders gated content: the user might be a
 /// subscriber, and might equally be someone in airplane mode.
 private struct PaywallGateFailureView: View {
-    @Environment(\.theme) private var theme
-
     let error: PresentableError
     let retry: () async -> Void
 
     var body: some View {
         PaywallGateScreen(accessibilityIdentifier: "paywallGateFailure") {
-            Image(systemName: "exclamationmark.triangle")
-                .font(theme.font.screenTitle)
-                .foregroundStyle(theme.color.danger)
-
-            Text("Couldn't check your subscription")
-                .font(theme.font.sectionTitle)
-                .foregroundStyle(theme.color.textPrimary)
-                .accessibilityAddTraits(.isHeader)
-                .multilineTextAlignment(.center)
-
-            Text(error.message)
-                .font(theme.font.body)
-                .foregroundStyle(theme.color.textSecondary)
-                .multilineTextAlignment(.center)
-
-            AsyncButton("Try again") {
-                await retry()
+            StatusMessage(
+                systemImage: "exclamationmark.triangle",
+                title: Text("Couldn't check your subscription"),
+                message: Text(error.message),
+                isError: true,
+            ) {
+                AsyncButton("Try again") {
+                    await retry()
+                }
+                .buttonStyle(.primary)
+                .accessibilityIdentifier("retryEntitlementButton")
             }
-            .buttonStyle(.primary)
-            .accessibilityIdentifier("retryEntitlementButton")
-            .padding(.top, theme.spacing.sm)
         }
     }
 }
