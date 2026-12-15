@@ -22,13 +22,13 @@ struct FeatureFlagTests {
     /// Before the first flags response on a fresh install the SDK has nothing cached, which
     /// is what an unstarted client sees. Every declared default is `false` today, the same
     /// as the SDK's own fallback, so the `distinctID` check carries this test: reading a flag
-    /// must not set the SDK up, and an empty distinct ID is how PostHog reports it has not been.
+    /// must not set the SDK up, and no distinct ID is how the client reports it has not been.
     @Test func `an unstarted PostHog client answers every flag with its default`() {
         let client = PostHogAnalyticsClient(projectToken: "phc_test", host: "http://localhost")
 
         for flag in FeatureFlag.allCases {
             #expect(client.isEnabled(flag) == flag.defaultValue)
         }
-        #expect(client.distinctID?.isEmpty == true)
+        #expect(client.distinctID == nil)
     }
 }

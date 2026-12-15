@@ -78,3 +78,26 @@ struct ThemeTests {
         0.2126 * Double(color.linearRed) + 0.7152 * Double(color.linearGreen) + 0.0722 * Double(color.linearBlue)
     }
 }
+
+/// SwiftUI resolves colours off the main thread while it animates. A token whose provider
+/// inherited main-actor isolation trapped there, which crashed the app on every animated
+/// selection; this resolves one on a background executor to keep that from coming back.
+struct ThemeOffMainTests {
+    @Test(arguments: [ColorScheme.light, .dark])
+    func `a token resolves off the main thread as it does on it`(scheme: ColorScheme) async {
+        let (token, onMain) = await MainActor.run {
+            var environment = EnvironmentValues()
+            environment.colorScheme = scheme
+            let token = Theme.standard.color.accentMuted
+            return (token, token.resolve(in: environment))
+        }
+
+        let offMain = await Task.detached {
+            var environment = EnvironmentValues()
+            environment.colorScheme = scheme
+            return token.resolve(in: environment)
+        }.value
+
+        #expect(offMain == onMain)
+    }
+}

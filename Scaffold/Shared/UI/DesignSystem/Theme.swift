@@ -217,9 +217,15 @@ extension Color {
     /// Asset catalogues can do this too, but a token set spread over a folder of JSON is
     /// hard to read as a whole. Keeping both appearances on one line makes the contrast
     /// pair reviewable.
+    ///
+    /// SwiftUI resolves colours off the main thread while it animates, so the provider must
+    /// not inherit this file's main-actor isolation: an isolated closure traps there. It is
+    /// `@Sendable` and captures only the already-converted `UIColor`s.
     init(light: Color, dark: Color) {
-        self.init(uiColor: UIColor { traits in
-            UIColor(traits.userInterfaceStyle == .dark ? dark : light)
+        let light = UIColor(light)
+        let dark = UIColor(dark)
+        self.init(uiColor: UIColor { @Sendable traits in
+            traits.userInterfaceStyle == .dark ? dark : light
         })
     }
 }
