@@ -24,6 +24,9 @@ struct Theme: Equatable, Sendable {
     var spacing: SpacingTokens
     var radius: RadiusTokens
     var font: FontTokens
+    var motion: MotionTokens
+    var elevation: ElevationTokens
+    var layout: LayoutTokens
 }
 
 // MARK: - Tokens
@@ -51,6 +54,13 @@ extension Theme {
         var textSecondary: Color
         /// Destructive actions and error states.
         var danger: Color
+        /// A quiet wash of ``accent``: a selected row's fill, a symbol's backdrop, a progress
+        /// track. Opaque rather than a translucent accent so it reads the same on any surface,
+        /// and light enough that ``accent`` text on it still clears 4.5:1.
+        var accentMuted: Color
+        /// Something done: a completed step, a milestone. Never the only signal — pair it with
+        /// a symbol or copy, since a red–green colour deficiency erases it against ``danger``.
+        var success: Color
     }
 
     /// A 4pt scale. Sizes are named by role, not by number, so a change to the rhythm of the
@@ -87,6 +97,43 @@ extension Theme {
         var label: Font
         var caption: Font
     }
+
+    /// Animations by role. A view never writes `.snappy(duration: 0.18)`; it asks for the
+    /// role and passes it through ``resolve(_:reduceMotion:)``, so the Reduce Motion check
+    /// cannot be forgotten at a call site.
+    struct MotionTokens: Equatable, Sendable {
+        /// A control answering a touch or changing its own state. Over before the finger lifts.
+        var press: Animation
+        /// Content on screen changing: a progress bar advancing, a row becoming selected.
+        var standard: Animation
+        /// How far a pressed control shrinks. Scale rather than a colour change because it
+        /// survives any accent the theme is given.
+        var pressedScale: CGFloat
+
+        /// `nil` under Reduce Motion, which `.animation(_:value:)` and `withAnimation` take as
+        /// "change instantly". The setting asks for no movement, not for no feedback: the
+        /// state still changes, it just arrives without the spring.
+        func resolve(_ animation: Animation, reduceMotion: Bool) -> Animation? {
+            reduceMotion ? nil : animation
+        }
+    }
+
+    struct ElevationTokens: Equatable, Sendable {
+        /// Under cards and anything floating over content. Shallow enough to survive dark
+        /// mode, where a border carries the separation instead. Apply it to a fill, not to
+        /// content — `surface.shadow(theme.elevation.card)` — because `.shadow` on content
+        /// gives every text and icon its own halo.
+        var card: ShadowStyle
+    }
+
+    struct LayoutTokens: Equatable, Sendable {
+        /// 560 — the widest a column of text and controls grows. iPhone apps are resizable
+        /// from iOS 27 and run full-width on iPad, and a full-width button or paragraph on a
+        /// wide window is hard to read and far to reach.
+        var readableWidth: CGFloat
+        /// 44 — the smallest side of anything tappable, per the Human Interface Guidelines.
+        var minimumHitTarget: CGFloat
+    }
 }
 
 // MARK: - The default theme
@@ -115,6 +162,16 @@ extension Theme {
                 light: Color(red: 0.79, green: 0.16, blue: 0.20),
                 dark: Color(red: 1.00, green: 0.42, blue: 0.42),
             ),
+            // Contrast, light / dark: accent on accentMuted 4.6 / 4.9, success on surface
+            // 5.8 / 8.8. `ThemeTests` pins every text pair at 4.5:1.
+            accentMuted: Color(
+                light: Color(red: 0.93, green: 0.95, blue: 1.00),
+                dark: Color(red: 0.14, green: 0.17, blue: 0.26),
+            ),
+            success: Color(
+                light: Color(red: 0.07, green: 0.46, blue: 0.24),
+                dark: Color(red: 0.36, green: 0.84, blue: 0.52),
+            ),
         ),
         spacing: SpacingTokens(xs: 4, sm: 8, md: 16, lg: 24, xl: 32),
         radius: RadiusTokens(sm: 8, md: 12, lg: 20),
@@ -125,6 +182,15 @@ extension Theme {
             label: .system(.subheadline, weight: .medium),
             caption: .system(.footnote),
         ),
+        motion: MotionTokens(
+            press: .snappy(duration: 0.18),
+            standard: .smooth,
+            pressedScale: 0.97,
+        ),
+        elevation: ElevationTokens(
+            card: .drop(color: .black.opacity(0.06), radius: 12, y: 4),
+        ),
+        layout: LayoutTokens(readableWidth: 560, minimumHitTarget: 44),
     )
 }
 
@@ -151,9 +217,15 @@ extension Color {
     /// Asset catalogues can do this too, but a token set spread over a folder of JSON is
     /// hard to read as a whole. Keeping both appearances on one line makes the contrast
     /// pair reviewable.
+    ///
+    /// SwiftUI resolves colours off the main thread while it animates, so the provider must
+    /// not inherit this file's main-actor isolation: an isolated closure traps there. It is
+    /// `@Sendable` and captures only the already-converted `UIColor`s.
     init(light: Color, dark: Color) {
-        self.init(uiColor: UIColor { traits in
-            UIColor(traits.userInterfaceStyle == .dark ? dark : light)
+        let light = UIColor(light)
+        let dark = UIColor(dark)
+        self.init(uiColor: UIColor { @Sendable traits in
+            traits.userInterfaceStyle == .dark ? dark : light
         })
     }
 }

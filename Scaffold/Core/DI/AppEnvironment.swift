@@ -23,6 +23,9 @@ nonisolated struct AppEnvironment: Sendable {
     let crashReporter: any CrashReporter
     let keyValueStore: any KeyValueStore
     let purchaseClient: any PurchaseClient
+    /// Not a vendor, so a clone with no keys still schedules reminders. Only
+    /// `DISABLE_INTEGRATIONS` swaps it for the no-op, which keeps test runs off the system prompt.
+    let notificationScheduler: any NotificationScheduling
     /// `nil` until `API_BASE_URL` is set, which is what puts the repository on sample data.
     let httpClient: HTTPClient?
 
@@ -38,7 +41,10 @@ nonisolated struct AppEnvironment: Sendable {
         featureFlagClient = postHog ?? NoOpFeatureFlagClient()
         crashReporter = Self.makeCrashReporter(config: config)
         keyValueStore = UserDefaultsKeyValueStore(appGroupID: config.appGroupID)
-        purchaseClient = Self.makePurchaseClient(config: config)
+        purchaseClient = Self.makePurchaseClient(config: config, analytics: analyticsClient)
+        notificationScheduler = config.areIntegrationsDisabled
+            ? NoOpNotificationScheduler()
+            : UserNotificationScheduler()
         httpClient = config.apiBaseURL.map { HTTPClient(baseURL: $0, userAgent: DeviceInfo.current().userAgent) }
         isPurchasingConfigured = config.superwallAPIKey != nil
     }
@@ -49,11 +55,12 @@ nonisolated struct AppEnvironment: Sendable {
         return PostHogAnalyticsClient(projectToken: projectToken, host: config.postHogHost)
     }
 
-    private static func makePurchaseClient(config: AppConfig) -> any PurchaseClient {
+    /// Superwall forwards its paywall and transaction events through `analytics`.
+    private static func makePurchaseClient(config: AppConfig, analytics: any AnalyticsClient) -> any PurchaseClient {
         guard let apiKey = config.superwallAPIKey else {
             return NoOpPurchaseClient()
         }
-        return SuperwallPurchaseClient(apiKey: apiKey)
+        return SuperwallPurchaseClient(apiKey: apiKey, analytics: analytics)
     }
 
     private static func makeCrashReporter(config: AppConfig) -> any CrashReporter {

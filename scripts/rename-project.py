@@ -170,8 +170,8 @@ def main():
         target.write_text(target.read_text().replace(old, new))
 
     print(f"\n{green('Done.')} Next:\n")
-    print(f"  1. set APP_BUNDLE_ID in Config/Shared.xcconfig (now com.example.{new}) and")
-    print("     DEVELOPMENT_TEAM in Config/Secrets.xcconfig (copy Secrets.example.xcconfig).")
+    print(f"  1. set APP_BUNDLE_ID (now com.example.{new}) and DEVELOPMENT_TEAM in")
+    print("     Config/Shared.xcconfig.")
     print("     Not in Xcode's Signing & Capabilities: a value set there overrides the xcconfig.")
     print("  2. replace Assets.xcassets/AppIcon.appiconset/AppIcon.png - one 1024x1024,")
     print("     no transparency. Xcode derives every other size from it.")

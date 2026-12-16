@@ -14,6 +14,7 @@ xcuserdata/
 # Test output
 TestResults.xcresult/
 *.xcresult
+.shots/
 
 # Secrets and signing
 Config/Secrets.xcconfig
@@ -24,11 +25,14 @@ Config/Secrets.xcconfig
 *.cer
 *.certSigningRequest
 
-# Agents. Only the shared Claude Code settings and hooks are tracked; restored skills
-# (`make skills`), personal settings and worktrees stay local.
+# Agents. Only the shared Claude Code settings, hooks and project-authored skills are
+# tracked; restored skills (`make skills`), personal settings and worktrees stay local.
 .claude/*
 !.claude/settings.json
 !.claude/hooks/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
 .agents/
 
 # Local reference clones, research only

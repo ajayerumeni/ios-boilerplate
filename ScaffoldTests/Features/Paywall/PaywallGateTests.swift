@@ -199,39 +199,3 @@ struct PaywallGateTests {
         ScaffoldError(message: "Offline")
     }
 }
-
-/// Drives entitlement without the SDK. The queue lets a test express "fails, then succeeds",
-/// which is the shape of every retry case; the last element repeats once exhausted so a test
-/// that only cares about the steady state says it once.
-@MainActor
-private final class FakePurchaseClient: PurchaseClient {
-    private(set) var entitlementReadCount = 0
-    private(set) var restoreCount = 0
-    var restoreResult: Result<Entitlement, Error> = .success(.notSubscribed)
-    var onRead: (() -> Void)?
-
-    private var pending: [Result<Entitlement, Error>]
-    private var current: Result<Entitlement, Error> = .success(.notSubscribed)
-
-    init(results: [Result<Entitlement, Error>] = []) {
-        pending = results
-    }
-
-    func start() {}
-
-    func entitlement() async throws -> Entitlement {
-        entitlementReadCount += 1
-        onRead?()
-        if !pending.isEmpty {
-            current = pending.removeFirst()
-        }
-        return try current.get()
-    }
-
-    func restore() async throws {
-        restoreCount += 1
-        // A real restore changes what the next read reports. Mirroring that is what lets the
-        // re-read test tell "the gate read again" from "the gate assumed the answer".
-        try pending.append(.success(restoreResult.get()))
-    }
-}

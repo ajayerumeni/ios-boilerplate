@@ -1,0 +1,56 @@
+//
+//  {{Name}}ViewModel.swift
+//  {{App}}
+//
+
+import Foundation
+
+@Observable
+final class {{Name}}ViewModel {
+    private(set) var state: {{Name}}ViewState = .loading
+
+    private let {{name}}Repository: any {{Name}}Repository
+    private let crashReporter: any CrashReporter
+
+    init(
+        {{name}}Repository: any {{Name}}Repository,
+        crashReporter: any CrashReporter = NoOpCrashReporter(),
+    ) {
+        self.{{name}}Repository = {{name}}Repository
+        self.crashReporter = crashReporter
+    }
+
+    /// Leaves `state` alone until the read settles. The retry button lives in `.failed`, so
+    /// switching to `.loading` first would remove it, and `AsyncButton` cancels its action
+    /// when it disappears: every retry would cancel itself.
+    func load() async {
+        do {
+            let value = try await {{name}}Repository.get{{Name}}()
+            state = .loaded(title: value.title)
+        } catch where error.isCancellation {
+            // The screen went away mid-load, which is not a failure: keep what was showing.
+        } catch {
+            state = .failed(
+                PresentableError(error, reportedTo: crashReporter, context: "{{Name}}.load"),
+            )
+        }
+    }
+}
+
+extension {{Name}}ViewModel {
+    /// Seeds a view model in a fixed state for `#Preview`.
+    static func preview(state: {{Name}}ViewState) -> {{Name}}ViewModel {
+        let repository = Preview{{Name}}Repository()
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+        viewModel.state = state
+        return viewModel
+    }
+}
+
+/// Answers every read with cancellation, which `load()` ignores, so the state a preview
+/// seeds survives the view's `.task`.
+private nonisolated struct Preview{{Name}}Repository: {{Name}}Repository {
+    func get{{Name}}() async throws -> {{Name}} {
+        throw CancellationError()
+    }
+}

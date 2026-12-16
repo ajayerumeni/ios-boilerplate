@@ -1,0 +1,97 @@
+//
+//  {{Name}}ViewModelTests.swift
+//  {{App}}Tests
+//
+
+import Foundation
+import Testing
+@testable import {{App}}
+
+@Suite(.timeLimit(.minutes(1)))
+@MainActor
+struct {{Name}}ViewModelTests {
+    @Test func `starts loading`() {
+        let repository = Fake{{Name}}Repository(.success({{Name}}(title: "A")))
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+
+        #expect(viewModel.state == .loading)
+    }
+
+    @Test func `load publishes what the repository returns`() async {
+        let repository = Fake{{Name}}Repository(.success({{Name}}(title: "Loaded")))
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded(title: "Loaded"))
+    }
+
+    @Test func `load publishes and reports errors`() async {
+        let crashReporter = SpyCrashReporter()
+        let repository = Fake{{Name}}Repository(.failure(LoadFailure()))
+        let viewModel = {{Name}}ViewModel(
+            {{name}}Repository: repository,
+            crashReporter: crashReporter,
+        )
+
+        await viewModel.load()
+
+        #expect(viewModel.state == .failed(PresentableError(message: LoadFailure.message)))
+        #expect(crashReporter.captured.map(\.context) == ["{{Name}}.load"])
+    }
+
+    /// The retry button lives in `.failed`, so the failure stays up until the retry settles.
+    @Test func `a retry after a failure publishes the result`() async {
+        let repository = Fake{{Name}}Repository(
+            .failure(LoadFailure()),
+            .success({{Name}}(title: "Loaded")),
+        )
+        let viewModel = {{Name}}ViewModel({{name}}Repository: repository)
+
+        await viewModel.load()
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded(title: "Loaded"))
+    }
+
+    /// Leaving the screen mid-load cancels the read; that is not a failure to show or report.
+    @Test func `a cancelled load keeps what was showing and reports nothing`() async {
+        let crashReporter = SpyCrashReporter()
+        let repository = Fake{{Name}}Repository(
+            .success({{Name}}(title: "Shown")),
+            .failure(CancellationError()),
+        )
+        let viewModel = {{Name}}ViewModel(
+            {{name}}Repository: repository,
+            crashReporter: crashReporter,
+        )
+
+        await viewModel.load()
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded(title: "Shown"))
+        #expect(crashReporter.captured.isEmpty)
+    }
+}
+
+/// Answers each read with the next result, for tests that load more than once.
+private final class Fake{{Name}}Repository: {{Name}}Repository, @unchecked Sendable {
+    private var results: [Result<{{Name}}, any Error>]
+    private let lock = NSLock()
+
+    init(_ results: Result<{{Name}}, any Error>...) {
+        self.results = results
+    }
+
+    func get{{Name}}() async throws -> {{Name}} {
+        try lock.withLock { results.removeFirst() }.get()
+    }
+}
+
+private struct LoadFailure: LocalizedError {
+    static let message = "Failed"
+
+    var errorDescription: String? {
+        Self.message
+    }
+}

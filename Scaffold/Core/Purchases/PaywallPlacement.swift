@@ -12,7 +12,10 @@ import Foundation
 /// A closed set for the same reason as `AnalyticsEvent.Name`: a raw value that drifts from
 /// the dashboard fails silently, as a paywall that is simply never shown.
 ///
-/// Add a case, then add the same raw value to a campaign.
+/// Add a case, then add the same raw value to a campaign. Superwall's own placements, such
+/// as `app_launch` or `transaction_abandon`, need no case: they fire without app code.
 nonisolated enum PaywallPlacement: String, Sendable {
     case premiumFeature = "premium_feature"
+    case onboardingComplete = "onboarding_complete"
+    case settingsUpgrade = "settings_upgrade"
 }

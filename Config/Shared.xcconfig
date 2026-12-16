@@ -29,6 +29,21 @@ POSTHOG_HOST = https:/$()/eu.i.posthog.com
 // means the app writes to its own defaults. See docs/recipes/widgets.md.
 APP_GROUP_ID =
 
+// Shown in Settings; an empty value hides its row. App Review expects working privacy
+// and terms links on any app that sells a subscription. URLs need the `$()` split.
+PRIVACY_POLICY_URL =
+TERMS_OF_USE_URL =
+SUPPORT_EMAIL =
+// App Store Connect > App Information > Apple ID (digits). Enables "Rate the app".
+APP_STORE_ID =
+
+// The custom URL scheme, for notification taps and app-to-app handoff. Derived from the
+// app name so a rename carries it: MyApp answers myapp://.
+APP_URL_SCHEME = $(APP_NAME:rfc1034identifier:lower)
+
+// Reuses compiled output across clean builds and branch switches (opt-in since Xcode 26).
+COMPILATION_CACHE_ENABLE_CACHING = YES
+
 // Enhanced Security (Xcode 26+): hardened heap, read-only dyld state, platform
 // restrictions. The matching runtime keys live in Scaffold.entitlements.
 // Pointer authentication is off because Sentry's default SPM product is a binary
@@ -38,6 +53,7 @@ ENABLE_ENHANCED_SECURITY = YES
 ENABLE_POINTER_AUTHENTICATION = NO
 ENABLE_SECURITY_COMPILER_WARNINGS = YES
 
-// Real values live here and this file is gitignored. `#include?` makes it optional,
-// so the build works before you have created it.
+// Vendor keys live here and this file is gitignored. `#include?` makes it optional,
+// so the build works before you have created it. It is included last, so a key it
+// assigns overrides the one above: keep identity and public values in this file only.
 #include? "Secrets.xcconfig"

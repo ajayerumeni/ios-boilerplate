@@ -28,10 +28,18 @@ final class HomeViewModel {
     }
 
     func refresh() async {
+        let previous = state
         state = .loading
         do {
             let user = try await userRepository.getUser()
             state = .data(userEmailTitle: user.email)
+        } catch where error.isCancellation {
+            // The screen went away mid-load (`AsyncButton` cancels on disappear). That is not
+            // a failure, so no error is shown; the previous state comes back so a screen that
+            // returns is not left spinning, unless something else has replaced it meanwhile.
+            if state == .loading {
+                state = previous
+            }
         } catch {
             state = .failed(PresentableError(error, reportedTo: crashReporter, context: "Home.refresh"))
         }

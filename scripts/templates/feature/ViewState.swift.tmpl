@@ -1,0 +1,13 @@
+//
+//  {{Name}}ViewState.swift
+//  {{App}}
+//
+
+import Foundation
+
+/// What the {{Title}} screen is showing.
+enum {{Name}}ViewState: Equatable {
+    case loading
+    case loaded(title: String)
+    case failed(PresentableError)
+}

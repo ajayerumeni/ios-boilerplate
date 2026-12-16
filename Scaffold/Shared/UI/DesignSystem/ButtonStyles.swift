@@ -19,6 +19,14 @@ struct SecondaryButtonStyle: ButtonStyle {
     }
 }
 
+/// The text-only button: "Not now", "Later", "Skip". A way out that does not compete with
+/// the primary. No haptic, because declining is not a decision worth marking.
+struct TertiaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        TertiaryButtonBody(configuration: configuration)
+    }
+}
+
 extension ButtonStyle where Self == PrimaryButtonStyle {
     static var primary: Self {
         PrimaryButtonStyle()
@@ -28,6 +36,12 @@ extension ButtonStyle where Self == PrimaryButtonStyle {
 extension ButtonStyle where Self == SecondaryButtonStyle {
     static var secondary: Self {
         SecondaryButtonStyle()
+    }
+}
+
+extension ButtonStyle where Self == TertiaryButtonStyle {
+    static var tertiary: Self {
+        TertiaryButtonStyle()
     }
 }
 
@@ -81,10 +95,31 @@ private struct SecondaryButtonBody: View {
     }
 }
 
+private struct TertiaryButtonBody: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
+
+    let configuration: ButtonStyle.Configuration
+
+    var body: some View {
+        configuration.label
+            .font(theme.font.label)
+            .foregroundStyle(theme.color.textSecondary)
+            .tint(theme.color.textSecondary)
+            .padding(.vertical, theme.spacing.md)
+            .frame(maxWidth: .infinity)
+            // Without a fill, only the glyphs would take a touch; the whole row is the target.
+            .contentShape(.rect)
+            .pressFeedback(isPressed: configuration.isPressed, isEnabled: isEnabled)
+    }
+}
+
 // MARK: - Press feedback
 
 extension View {
-    fileprivate func pressFeedback(isPressed: Bool, isEnabled: Bool) -> some View {
+    /// The press and disabled treatment every button style here shares. Internal so a
+    /// component that draws its own surface, such as a choice row, presses the same way.
+    func pressFeedback(isPressed: Bool, isEnabled: Bool) -> some View {
         modifier(PressFeedback(isPressed: isPressed, isEnabled: isEnabled))
     }
 }
@@ -94,6 +129,7 @@ extension View {
 /// Scale rather than a colour change because it survives any tint the theme is given, and
 /// because it reads as the button moving under the finger rather than as a state change.
 private struct PressFeedback: ViewModifier {
+    @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     let isPressed: Bool
@@ -101,32 +137,50 @@ private struct PressFeedback: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(isPressed ? 0.97 : 1)
+            .scaleEffect(isPressed ? theme.motion.pressedScale : 1)
             .opacity(isEnabled ? 1 : 0.4)
-            // Reduce Motion asks for no movement, not for no feedback: the press still
-            // registers, it just arrives without the spring.
-            .animation(reduceMotion ? nil : .snappy(duration: 0.18), value: isPressed)
-            .animation(.easeOut(duration: 0.15), value: isEnabled)
+            .animation(theme.motion.resolve(theme.motion.press, reduceMotion: reduceMotion), value: isPressed)
+            // A fade is not movement, so dimming animates under Reduce Motion too.
+            .animation(theme.motion.press, value: isEnabled)
     }
 }
 
 // MARK: - Previews
 
 #Preview("Buttons") {
-    @Previewable @Environment(\.theme) var theme
+    ButtonStylesPreview()
+}
 
-    VStack(spacing: theme.spacing.md) {
-        Button("Continue") {}
-            .buttonStyle(.primary)
+#Preview("Buttons — dark") {
+    ButtonStylesPreview()
+        .preferredColorScheme(.dark)
+}
 
-        Button("Restore purchases") {}
-            .buttonStyle(.secondary)
+#Preview("Buttons — large type") {
+    ButtonStylesPreview()
+        .dynamicTypeSize(.accessibility3)
+}
 
-        Button("Continue") {}
-            .buttonStyle(.primary)
-            .disabled(true)
+private struct ButtonStylesPreview: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: theme.spacing.md) {
+            Button("Continue") {}
+                .buttonStyle(.primary)
+
+            Button("Restore purchases") {}
+                .buttonStyle(.secondary)
+
+            Button("Not now") {}
+                .buttonStyle(.tertiary)
+
+            Button("Continue") {}
+                .buttonStyle(.primary)
+                .disabled(true)
+        }
+        .padding(theme.spacing.xl)
+        .frame(maxHeight: .infinity)
+        .background(theme.color.background)
     }
-    .padding(theme.spacing.xl)
-    .frame(maxHeight: .infinity)
-    .background(theme.color.background)
 }

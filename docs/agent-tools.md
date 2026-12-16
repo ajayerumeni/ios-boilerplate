@@ -41,10 +41,11 @@ and clone, in order. Nothing here is needed to build, test or run the app.
    keychain or in an `.asc/config.json`; the repo's `.asc/` is gitignored. `asc
    install-skills` adds its release skills.
 
-## What each tool gives an agent
+## What the MCP servers can change
 
-- **Skills:** current guidance from Apple and others on SwiftUI, concurrency, testing,
-  App Review, profiling with `xctrace`, and simulator control.
+[`AGENTS.md`](../AGENTS.md) says which tool to use for what. These are the reaches worth
+knowing before you sign in:
+
 - **Superwall MCP:** reads and changes the Superwall account as the signed-in user: apps,
   products, entitlements and entitlement grants, campaigns, paywalls (publishing included),
   webhooks, users, analytics queries, raw API calls, and App Store Connect and Apple Search
@@ -55,10 +56,6 @@ and clone, in order. Nothing here is needed to build, test or run the app.
   rules match Superwall's `<resource>_<verb>` tool names by verb, so a write tool with a verb
   they do not list would run unasked: after signing in, compare `/mcp`'s tool list with
   them, and again when the CLI adds commands.
-- **Superwall CLI:** works on this machine: builds and previews paywalls, pushes versions, and
-  checks the SDK integration with `superwall doctor`.
-- **Sentry MCP:** looks up issues, events, stack traces and releases, and opens the issue
-  behind a Sentry link.
 - **PostHog MCP:** reads feature flags, events and insights, and changes flags. It is one
   `exec` tool, so a permission rule cannot tell a read from a write.
 - **Xcode MCP:** renders previews, lists the issues Xcode reports, and searches Apple's
@@ -66,8 +63,17 @@ and clone, in order. Nothing here is needed to build, test or run the app.
   and Claude's own edit tools, where the format-and-lint hook sees every change; turn the
   bridge's build, test and file-writing tools off under Xcode > Settings > Intelligence >
   Permissions.
-- **idb:** taps, swipes, types and reads the accessibility tree in the simulator.
-- **asc:** manages TestFlight, metadata, signing and App Store submissions.
+
+## Parallel work
+
+- **One feature per session, each in its own worktree.** Start it with `claude -w <name>`,
+  which checks out a branch under `.claude/worktrees/<name>`. Run `make skills` once in the new
+  worktree: restored skills are gitignored, so it starts without them.
+- **One simulator.** Every checkout tests on the same `iPhone 17`, so two sessions running
+  `make unit`, `make test` or `make shots` at once install over each other. Let one finish
+  first; formatting, linting and editing run in parallel safely.
+- **Review before merging.** Run `/code-review` on the branch in a fresh session, then
+  `make check`, before it merges.
 
 ## Keeping a session vendor-silent
 

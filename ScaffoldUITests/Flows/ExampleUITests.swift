@@ -10,6 +10,8 @@ final class ExampleUITests: XCTestCase {
         continueAfterFailure = false
         // The test plan's environment reaches this runner, not the app it launches.
         app.launchEnvironment["DISABLE_INTEGRATIONS"] = "1"
+        // These tests start on Home; OnboardingUITests covers the first run.
+        app.launchEnvironment["UITEST_SKIP_ONBOARDING"] = "1"
         app.launch()
     }
 

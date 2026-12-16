@@ -28,6 +28,9 @@ final class PaywallGateViewModel {
     /// Which campaign decides the paywall this gate presents.
     let placement: PaywallPlacement
 
+    /// Sent with the placement, for campaign rules and paywall copy to read.
+    let params: [String: String]
+
     private let purchases: any PurchaseClient
     private let crashReporter: any CrashReporter
 
@@ -37,12 +40,14 @@ final class PaywallGateViewModel {
         hardPaywall: Bool = false,
         isPaywallAvailable: Bool,
         placement: PaywallPlacement = .premiumFeature,
+        params: [String: String] = [:],
     ) {
         self.purchases = purchases
         self.crashReporter = crashReporter
         self.hardPaywall = hardPaywall
         self.isPaywallAvailable = isPaywallAvailable
         self.placement = placement
+        self.params = params
     }
 
     /// A hard paywall with nothing to sell is a dead end, so an unconfigured build gets the
@@ -122,10 +127,12 @@ extension PaywallGateViewModel {
 /// Every read comes back cancelled, which `refresh()` ignores, so a preview keeps the
 /// state it was seeded with when the gate reads on appearing.
 private struct PreviewPurchaseClient: PurchaseClient {
-    func start() {}
+    func start(installID: UUID) {}
     func entitlement() async throws -> Entitlement {
         throw CancellationError()
     }
 
     func restore() async throws {}
+    func setAttributes(_ attributes: [UserAttribute: AttributeValue]) {}
+    func setAnalyticsEnabled(_ isEnabled: Bool) {}
 }

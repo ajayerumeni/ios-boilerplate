@@ -1,10 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ support" : {
+
+    },
+    "A few quick questions so the app fits the way you use it. It takes less than a minute." : {
+
+    },
+    "A nudge at the time you choose keeps you on track. You can change this anytime in Settings." : {
+
+    },
     "A worked example of the data layer: one repository that falls back to its cache, rendered through one state enum." : {
 
     },
+    "About" : {
+
+    },
+    "App Store search" : {
+
+    },
+    "Back" : {
+
+    },
+    "Build a daily habit" : {
+
+    },
+    "Checking" : {
+
+    },
+    "Choose which reminders arrive, and how, in the Settings app." : {
+
+    },
     "Close" : {
+
+    },
+    "Contact support" : {
+
+    },
+    "Continue" : {
+
+    },
+    "Couldn't check" : {
 
     },
     "Couldn't check your subscription" : {
@@ -16,10 +52,43 @@
     "Example user" : {
 
     },
+    "Free" : {
+
+    },
+    "Friend or family" : {
+
+    },
     "Home" : {
 
     },
+    "How did you hear about us?" : {
+
+    },
+    "Instagram" : {
+
+    },
+    "It helps us find more people like you." : {
+
+    },
+    "It's time for today's check-in." : {
+
+    },
+    "Just exploring" : {
+
+    },
+    "Learn something new" : {
+
+    },
+    "Legal" : {
+
+    },
+    "Let's get you started." : {
+
+    },
     "Loading" : {
+
+    },
+    "Manage subscription" : {
 
     },
     "No plans are available right now." : {
@@ -31,22 +100,61 @@
     "No user" : {
 
     },
+    "Not now" : {
+
+    },
     "Nothing loaded yet" : {
+
+    },
+    "Notification settings" : {
+
+    },
+    "Notifications" : {
+
+    },
+    "Notifications are off" : {
 
     },
     "OK" : {
 
     },
+    "Open Settings" : {
+
+    },
+    "Other" : {
+
+    },
     "Plans couldn't be loaded. Check your connection and try again." : {
+
+    },
+    "Premium" : {
 
     },
     "Premium feature" : {
 
     },
+    "Privacy" : {
+
+    },
+    "Privacy policy" : {
+
+    },
+    "Progress" : {
+
+    },
     "Purchases aren't available in this build." : {
 
     },
+    "Rate the app" : {
+
+    },
+    "Redeem code" : {
+
+    },
     "Refresh" : {
+
+    },
+    "Reminder" : {
 
     },
     "Restore purchases" : {
@@ -55,10 +163,31 @@
     "See plans" : {
 
     },
+    "Settings" : {
+
+    },
+    "Share usage data" : {
+
+    },
+    "Shows us which features get used, so we know what to improve. Purchases work either way." : {
+
+    },
+    "Status" : {
+
+    },
     "Subscribe to unlock this." : {
 
     },
+    "Subscription" : {
+
+    },
+    "Support" : {
+
+    },
     "Tap Refresh to pull the sample user through the stack." : {
+
+    },
+    "Terms of use" : {
 
     },
     "The request failed (%lld)." : {
@@ -73,7 +202,28 @@
     "The server sent a response the app could not read." : {
 
     },
+    "TikTok" : {
+
+    },
+    "To get a reminder before your free trial ends, turn on notifications in Settings." : {
+
+    },
+    "Track my progress" : {
+
+    },
     "Try again" : {
+
+    },
+    "Turn on notifications" : {
+
+    },
+    "Turn on reminders" : {
+
+    },
+    "Upgrade to Premium" : {
+
+    },
+    "Version" : {
 
     },
     "We couldn't confirm your subscription. Check your connection and try again." : {
@@ -82,10 +232,25 @@
     "We couldn't find an active subscription for your account." : {
 
     },
+    "We'll shape your first week around it." : {
+
+    },
+    "Welcome" : {
+
+    },
+    "What's your main goal?" : {
+
+    },
     "You are not allowed to see this." : {
 
     },
+    "You're all set" : {
+
+    },
     "Your purchases couldn't be restored. Please try again." : {
+
+    },
+    "YouTube" : {
 
     }
   },
