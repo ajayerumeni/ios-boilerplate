@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/hmlongco/Factory.git",
       "state" : {
-        "revision" : "1d76e44c6044599623e8a06183ff04c249013317",
-        "version" : "3.6.2"
+        "revision" : "aea67902eade2baa8d1ece9b9be067893005dd69",
+        "version" : "3.7.1"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PostHog/posthog-ios.git",
       "state" : {
-        "revision" : "0636edc3b7caccb3a1fb66b0f87fff90ffa3feac",
-        "version" : "4.5.5"
+        "revision" : "e9a0df47cb9b7299bcc2bf13d7af2866e217f77c",
+        "version" : "4.6.3"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa.git",
       "state" : {
-        "revision" : "4053467f0f37ed29ca8ba8c8e7e00775d10a2966",
-        "version" : "9.37.0"
+        "revision" : "a7327a15685df1013bca6ed516bdb9ee44dcb186",
+        "version" : "9.37.1"
       }
     },
     {
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/superwall/Superwall-iOS.git",
       "state" : {
-        "revision" : "61e2ba094d355190a9ca2192e5fd9e492f7b00f1",
-        "version" : "4.20.0"
+        "revision" : "1ee00e443cb8778838d195880f7ced667099e6e0",
+        "version" : "4.20.1"
       }
     }
   ],
