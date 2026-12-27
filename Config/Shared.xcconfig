@@ -46,9 +46,8 @@ COMPILATION_CACHE_ENABLE_CACHING = YES
 
 // Enhanced Security (Xcode 26+): hardened heap, read-only dyld state, platform
 // restrictions. The matching runtime keys live in Scaffold.entitlements.
-// Pointer authentication is off because Sentry's default SPM product is a binary
-// xcframework without an arm64e slice; switch to its `Sentry-Dynamic-WithARM64e`
-// product and flip this to YES to enable it.
+// Pointer authentication is off because libcel, which SuperwallKit links, is a binary
+// xcframework without an arm64e slice.
 ENABLE_ENHANCED_SECURITY = YES
 ENABLE_POINTER_AUTHENTICATION = NO
 ENABLE_SECURITY_COMPILER_WARNINGS = YES
