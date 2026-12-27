@@ -16,6 +16,10 @@ The deployment target is iOS 18. Standard controls take on Liquid Glass on iOS 2
 
 Run `make quick` (format check, lint, string catalogs, unit tests) after each change and `make check` (the gate CI runs) before you call the work done. While iterating, `make unit ONLY=ScaffoldTests/HomeViewModelTests` runs one suite (`<target>/<type name>`). After a change under `Presentation/` or `Shared/UI/`, `make shots` screenshots onboarding, Home and Settings at the default and largest text size into `.shots/`; read them. The `verify` skill runs these and checks the rules lint cannot see; it does not replace `make check`. Paste the real output; "tests pass" without a run is a claim, not a result.
 
+Before you rely on an API, a version or a store rule you are not sure of, read Apple's or the vendor's current page, and link it in the pull request when it decided something.
+
+Before a change merges, a fresh reviewer reads the diff ([`docs/agent-tools.md`](docs/agent-tools.md)) and its confirmed findings are fixed, on top of `make check`. The pull request says what was not checked.
+
 When a check fails, change the code. The lint rules, hooks and invariant tests encode decisions, and loosening one to get green hides the defect it exists to catch.
 
 ## Architecture
@@ -87,6 +91,8 @@ Confirm with the owner before publishing or promoting a paywall, changing campai
 ## Testing
 
 Tests mirror the source tree (see the table above). Every feature earns view model and use case tests before it earns a UI test.
+
+Beyond those, write a test for a rule with dates, counting or state, for a bug that happened (seen failing first), or for a main flow. Never for a label, or for Apple's or a package's code. The no-op tests stay: they hold that a clone without keys contacts nobody.
 
 ## Git
 
