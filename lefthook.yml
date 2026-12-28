@@ -58,4 +58,5 @@ pre-push:
     # Unit tests only: the UI tests take minutes and make pushing slow enough to bypass.
     # CI's `make check` runs the full plan on every pull request.
     test:
-      run: make unit
+      # Git sets GIT_DIR for a hook, and in a worktree that breaks the package checkouts Xcode makes.
+      run: unset $(git rev-parse --local-env-vars); make unit
