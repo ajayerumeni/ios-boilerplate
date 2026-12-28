@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/PostHog/posthog-ios.git",
       "state" : {
-        "revision" : "e9a0df47cb9b7299bcc2bf13d7af2866e217f77c",
-        "version" : "4.6.3"
+        "revision" : "65687a2c749f5fe63d7d2187aa986007a4ab5933",
+        "version" : "4.8.0"
       }
     },
     {
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-apple-binaries.git",
       "state" : {
-        "revision" : "9fa7c3f9d24bb3f2b8b55ca7de7a7e8e2db1c21f",
-        "version" : "9.37.1"
+        "revision" : "fa02dd961ef59c8992e586276e8e13998b9681ec",
+        "version" : "9.38.0"
       }
     },
     {
